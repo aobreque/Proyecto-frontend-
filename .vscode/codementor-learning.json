@@ -1,10 +1,10 @@
 {
   "CSS-003": {
-    "occurrences": 62,
+    "occurrences": 84,
     "confidence": 1,
     "mastered_explicitly": false,
     "first_seen": "2026-09-18T14:15:33.941Z",
-    "last_seen": "2026-10-22T11:28:50.919Z"
+    "last_seen": "2026-11-11T23:37:02.891Z"
   },
   "CC-001": {
     "occurrences": 8,
@@ -19,5 +19,12 @@
     "mastered_explicitly": false,
     "first_seen": "2026-10-20T00:23:18.350Z",
     "last_seen": "2026-10-20T00:23:18.350Z"
+  },
+  "CSS-001": {
+    "occurrences": 36,
+    "confidence": 1,
+    "mastered_explicitly": false,
+    "first_seen": "2026-11-11T22:45:45.567Z",
+    "last_seen": "2026-11-11T23:37:02.890Z"
   }
 }

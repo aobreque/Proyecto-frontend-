@@ -3,6 +3,20 @@ const track = carrusel?.querySelector('.carrusel__track');
 const puntos = document.getElementById('puntos');
 const btnAnterior = document.getElementById('anterior');
 const btnSiguiente = document.getElementById('siguiente');
+const anuncios = document.getElementById('anuncios');
+const btnModoOscuro = document.getElementById('btn-modo-oscuro');
+
+if (btnModoOscuro) {
+    btnModoOscuro.addEventListener('click', () => {
+        // Alterna la clase 'modo-oscuro' en el body
+        document.body.classList.toggle('modo-oscuro');
+        
+        // Actualiza el atributo de accesibilidad
+        const esOscuro = document.body.classList.contains('modo-oscuro');
+        btnModoOscuro.setAttribute('aria-pressed', esOscuro);
+    });
+}
+
 
 if (carrusel && track && puntos && btnAnterior && btnSiguiente) {
     const imagenes = track.querySelectorAll('img');
