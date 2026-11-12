@@ -16,7 +16,7 @@
         </div>
 
         <search>
-            <input type="search" placeholder="Buscar ruta o destino..." aria-label="Buscar ruta o destino">
+            <input type="search" id="buscar" placeholder="Buscar ruta o destino..." aria-label="Buscar ruta o destino">
             <button type="button" class="btn-buscar" aria-label="Buscar"></button>
         </search>
 
@@ -30,23 +30,87 @@
             <ul class="menu">
                 <li><a href="../index.html#inicio">Inicio</a></li>
                 <li><a href="../index.html#servicios">Servicios</a></li>
+                <li><a href="../index.html#quienes-somos">Quiénes somos</a></li>
                 <li><a href="../index.html#contacto">Contacto</a></li>
             </ul>
         </nav>
     </header>
 
-    <main id="main-content">
-        <a href="../index.html" class="volver">← Volver a inicio</a>
-        <section class="pagina-simple">
-            <h1>Rutas</h1>
-            <p>Contenido de rutas turísticas próximamente.</p>
+<main id="main-content" class="pagina-simple rutas-page">
+        <section class="rutas-listado">
+            <h1>Agenda tu ruta</h1>
+            <p class="rutas-intro">Planifica tu próximo viaje por La Araucanía. Indica tu origen y destino para comenzar.</p>
+
+            <form id="form-ruta" class="form-ruta" aria-describedby="ayuda-ruta">
+                <p id="ayuda-ruta" class="ayuda-formulario">Los campos marcados con <span aria-hidden="true">*</span> son obligatorios.</p>
+
+                <div class="campos-ruta">
+                    <div class="campo-ruta">
+                        <label for="origen">¿Desde dónde viajas? <span aria-hidden="true">*</span></label>
+                        <select id="origen" name="origen" required>
+                            <option value="">Selecciona una ciudad</option>
+                            <option value="Temuco">Temuco</option>
+                            <option value="Villarrica">Villarrica</option>
+                            <option value="Pucón">Pucón</option>
+                            <option value="Angol">Angol</option>
+                            <option value="Victoria">Victoria</option>
+                            <option value="Lautaro">Lautaro</option>
+                        </select>
+                    </div>
+
+                    <div class="campo-ruta">
+                        <label for="destino">¿A dónde quieres ir? <span aria-hidden="true">*</span></label>
+                        <select id="destino" name="destino" required>
+                            <option value="">Selecciona una ciudad</option>
+                            <option value="Temuco">Temuco</option>
+                            <option value="Villarrica">Villarrica</option>
+                            <option value="Pucón">Pucón</option>
+                            <option value="Angol">Angol</option>
+                            <option value="Victoria">Victoria</option>
+                            <option value="Lautaro">Lautaro</option>
+                        </select>
+                    </div>
+
+                    <div class="campo-ruta">
+                        <label for="fecha-viaje">Fecha del viaje <span aria-hidden="true">*</span></label>
+                        <input type="date" id="fecha-viaje" name="fecha-viaje" required>
+                    </div>
+
+                    <div class="campo-ruta">
+                        <label for="pasajeros">Número de pasajeros</label>
+                        <input type="number" id="pasajeros" name="pasajeros" min="1" max="20" value="1">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-agendar-ruta">Buscar ruta</button>
+                <p id="resultado-ruta" class="resultado-ruta" role="status" aria-live="polite" tabindex="-1"></p>
+            </form>
+
+            <p class="nota-rutas">El listado muestra rutas publicadas. La fecha y el número de pasajeros no consultan horarios, tarifas ni disponibilidad en tiempo real.</p>
         </section>
-    </main>
+
+        <section class="destinos-listado" aria-labelledby="titulo-destinos">
+            <h2 id="titulo-destinos">Rutas disponibles</h2>
+
+            <ul id="lista-destinos" class="grid" aria-live="polite"></ul>
+        </section>
+
+        <section id="panel-itinerario" class="panel-itinerario" aria-labelledby="titulo-itinerario" hidden>
+            <h2 id="titulo-itinerario">Itinerario de la ruta</h2>
+            <div id="detalle-itinerario"></div>
+
+            <button id="cerrar-itinerario" type="button">
+                Cerrar itinerario
+            </button>
+        </section>
+</main>
 
     <footer>
         <p>&copy; Todos los derechos reservados.</p>
     </footer>
 
-    <script src="../js/main.js"></script>
+    <script type="module" src="../js/main.js"></script>
+    <script type="module" src="../js/rutas.js"></script>
+    <script type="module" src="../js/busqueda.js"></script>
 </body>
 </html>
