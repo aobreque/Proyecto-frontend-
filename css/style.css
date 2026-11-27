@@ -1,40 +1,3 @@
-:root {
-    --color-primary: #3af12d;
-    --color-primary-dark: #238e0d;
-    --color-secondary: #17cf51;
-    --color-secondary-dark: #238e0d;
-    --color-tertiary:#1f2e2a;
-
-    --color-text: #1f2937;
-    --color-text-light: #52606d;
-    --color-bg: #ffffff;
-    --color-bg-alt: #f4faf9;
-    --color-border: #e2e8f0;
-
-    --radius: 12px;
-    --transition: 0.25s ease;
-    --header-height: 4.5rem;
-}
-
-body.modo-oscuro {
-    --color-primary: #26d773;
-    --color-primary-dark: #2bcc89;
-    --color-secondary: #15c48f;
-    --color-secondary-dark: #0d8e7b;
-    --color-tertiary:#effbf4;
-
-    --color-text: #ffffff;
-    --color-text-light: #cbd5e1;
-    --color-bg: #272632;
-    --color-bg-alt: #293c42;
-    --color-border: #3a3a3a;
-}
-
-body.modo-oscuro a:focus-visible,
-body.modo-oscuro button:focus-visible {
-    outline-color: var(--color-primary);
-}
-
 .sr-only {
     position: absolute;
     width: 1px;
@@ -54,7 +17,6 @@ body.modo-oscuro button:focus-visible {
 }
 
 html {
-    scroll-behavior: smooth;
     scroll-padding-top: var(--header-height);
 }
 
@@ -76,8 +38,8 @@ img {
     top: 0;
     left: -9999px;
     z-index: 1000;
-    background: var(--color-primary-dark);
-    color: #fff;
+    background: var(--color-action-bg);
+    color: var(--color-action-text);
     padding: 0.75rem 1.25rem;
     border-radius: 0 0 8px 0;
     font-weight: 600;
@@ -89,14 +51,13 @@ img {
 }
 
 a:focus-visible,
-button:focus-visible {
-    outline: 3px solid var(--color-primary-dark);
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--color-focus);
     outline-offset: 3px;
     border-radius: 4px;
-}
-
-.hero :focus-visible {
-    outline-color: #ffffff;
 }
 
 header {
@@ -126,7 +87,7 @@ header {
     font-size: 1.4rem;
     font-weight: 800;
     letter-spacing: -0.01em;
-    color: var(--color-primary-dark);
+    color: var(--color-primary-text);
 }
 
 search {
@@ -141,7 +102,6 @@ search {
     border: 1.5px solid var(--color-border);
     border-radius: 999px;
     padding: 0.3rem 0.3rem 0.3rem 1.2rem;
-    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 search:focus-within {
@@ -212,7 +172,6 @@ nav {
     text-decoration: none;
     color: var(--color-text);
     font-weight: 600;
-    transition: color var(--transition);
 }
 
 .menu a::after {
@@ -223,14 +182,21 @@ nav {
     width: 0;
     height: 2px;
     background: var(--color-primary);
-    transition: width var(--transition);
 }
 
 .menu a:hover,
 .menu a:focus-visible {
-    color: var(--color-primary-dark);
+    color: var(--color-primary-text);
+}
+/* Identificar la página actual en el menú */
+.menu a[aria-current="page"] {
+    color: var(--color-primary-text);
+    font-weight: 800;
 }
 
+.menu a[aria-current="page"]::after {
+    width: 100%;
+}
 .menu a:hover::after,
 .menu a:focus-visible::after {
     width: 100%;
@@ -250,8 +216,8 @@ section {
     padding: 5.5rem 2rem;
     background: linear-gradient(
         135deg,
-        var(--color-primary-dark) 0%,
-        var(--color-secondary-dark) 100%
+        var(--color-hero-start) 0%,
+        var(--color-hero-end) 100%
     );
     color: #ffffff;
     box-shadow: 0 12px 24px rgba(6, 78, 59, 0.18);
@@ -338,21 +304,9 @@ section {
     margin: 0 auto;
 }
 
-.contacto a {
-    color: #176b0a;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.contacto a:hover {
-    color: var(--color-secondary-dark);
-}
-
-
 .pagina-simple h1 {
     font-size: clamp(1.75rem, 3vw + 1rem, 2.5rem);
-    color: var(--color-primary-dark);
+    color: var(--color-primary-text);
     margin-bottom: 1rem;
 }
 
@@ -383,14 +337,14 @@ section {
 
 .cta-emprendedor__texto h1 {
     font-size: clamp(1.75rem, 3vw + 1rem, 2.5rem);
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     margin-bottom: 0.5rem;
 }
 
 .cta-emprendedor__link {
     display: inline-block;
     margin-top: 0.75rem;
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     font-weight: 700;
     text-decoration: underline;
 }
@@ -443,7 +397,7 @@ section {
     margin-top: 2rem;
     margin-bottom: 0.5rem;
     margin-left: 2rem;
-    color: var(--color-primary-dark);
+    color: var(--color-primary-text);
     font-weight: 600;
     text-decoration: none;
 }
@@ -522,23 +476,6 @@ footer {
     border-radius: 24px;
 }
 
-#quienes-somos h2 {
-    margin: 0 0 24px;
-    text-align: center;
-    font-size: 2rem;
-    color: var(--color-text);
-}
-
-#quienes-somos h2::after {
-    content: "";
-    display: block;
-    width: 64px;
-    height: 4px;
-    margin: 12px auto 0;
-    border-radius: 999px;
-    background: var(--color-primary);
-}
-
 #quienes-somos .quienes-intro {
     max-width: 720px;
     margin: 0 auto 40px;
@@ -565,12 +502,15 @@ footer {
     border-radius: 16px;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
     text-align: center;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 #quienes-somos .valores li:hover {
-    transform: translateY(-6px);
     box-shadow: 0 12px 28px rgba(34, 179, 34, 0.18);
+}
+
+#quienes-somos .valores li:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
 }
 
 #quienes-somos .valor-icono {
@@ -588,7 +528,7 @@ footer {
 #quienes-somos .valores h3 {
     margin: 0 0 8px;
     font-size: 1.3rem;
-    color: #1a8f1a;
+    color: var(--color-primary-text);
 }
 
 #quienes-somos .valores p {
@@ -599,9 +539,9 @@ footer {
 
 /* ===== Control de reducción de movimiento ===== */
 #btn-reducir-movimiento[aria-pressed="true"] {
-    background-color: var(--color-primary);
-    color: white;
-    border-color: var(--color-primary);
+    background-color: var(--color-action-bg);
+    color: var(--color-action-text);
+    border-color: var(--color-action-bg);
 }
 
 .reducir-movimiento *,
@@ -628,15 +568,308 @@ footer {
 }
 
 
-.rutas-pagina {
+:root {
+    --color-primary: #3af12d;
+    --color-primary-dark: #2ecc2b;
+    --color-primary-text: #20770d;
+    --color-secondary: #17cf51;
+    --color-secondary-dark: #238e0d;
+    --color-secondary-text: #20770d;
+
+    --color-text: #1f2937;
+    --color-text-light: #52606d;
+    --color-tertiary: #1f2e2a;
+
+    --color-bg: #ffffff;
+    --color-bg-alt: #f4faf9;
+    --color-border: #e2e8f0;
+    --color-focus: #238e0d;
+    --color-action-bg: #3af12d;
+    --color-action-text: #1f2e2a;
+    --color-error: #a51d15;
+    --color-hero-start: #1d760d;
+    --color-hero-end: #14532d;
+
+    --radius: 12px;
+    --transition: 0.25s ease;
+    --header-height: 4.5rem;
+}
+
+/* Colores para el modo oscuro */
+body.modo-oscuro {
+    --color-primary: #26d773;
+    --color-primary-dark: #2bcc89;
+    --color-primary-text: #2bcc89;
+    --color-secondary: #15c48f;
+    --color-secondary-dark: #0d8e7b;
+    --color-secondary-text: #15c48f;
+    --color-tertiary: #effbf4;
+
+    --color-text: #f9fafb;
+    --color-text-light: #d1d5db;
+
+    --color-bg: #272632;
+    --color-bg-alt: #293c42;
+    --color-border: #3a3a3a;
+    --color-focus: #26d773;
+    --color-action-bg: #26d773;
+    --color-action-text: #1f2e2a;
+    --color-error: #ff8a80;
+    --color-hero-start: #166534;
+    --color-hero-end: #14532d;
+}
+
+.servicios h2,
+.contacto h2,
+#quienes-somos h2,
+#quienes-somos .valores h3,
+.card h3 {
+    color: var(--color-text);
+}
+
+.card p,
+.quienes-intro,
+#quienes-somos .valores p,
+.contacto address {
+    color: var(--color-text-light);
+}
+
+.contacto a {
+    color: var(--color-primary-text);
+}
+
+.contacto a:hover {
+    color: var(--color-secondary-text);
+}
+
+/* 3. Reducir el fondo verde de la portada */
+#inicio.portada-carrusel {
+    --color-focus: #ffffff;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 1.25rem 1rem;
+    background: linear-gradient(
+        135deg,
+        var(--color-hero-start),
+        var(--color-hero-end)
+    );
+    border-radius: 0;
+    box-shadow: none;
+    color: #ffffff;
+}
+
+/* 4. Convertir el carrusel en un contenedor
+   para superponer el texto y los controles */
+#inicio .carrusel {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0;
+    overflow: hidden;
+    background: transparent;
+    border-radius: var(--radius);
+}
+
+/* Ventana de las imágenes */
+#inicio .carrusel__viewport {
+    position: relative;
+    width: 100%;
+    height: clamp(260px, 35vw, 390px);
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: #1f2937;
+}
+
+/* Oscurecer la parte inferior de la imagen
+   para que el texto blanco sea legible */
+#inicio .carrusel__viewport::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.05) 15%,
+        rgba(0, 0, 0, 0.25) 45%,
+        rgba(0, 0, 0, 0.78) 100%
+    );
+    pointer-events: none;
+}
+
+/* Pista que moverá JavaScript */
+#inicio .carrusel__track {
+    display: flex;
+    width: 100%;
+    height: 100%;
+}
+
+/* Imágenes del carrusel */
+#inicio .carrusel__track img {
+    display: block;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Texto superpuesto sobre las imágenes */
+#inicio .portada-carrusel__texto {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 45px;
+    transform: translateX(-50%);
+    width: calc(100% - 100px);
+    max-width: 760px;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    text-align: center;
+    color: #ffffff;
+    background: rgba(0, 0, 0, 0.32);
+    border-radius: 12px;
+}
+
+#inicio .portada-carrusel__texto h1 {
+    margin: 0 0 0.5rem;
+    color: #ffffff;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    line-height: 1.2;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+}
+
+#inicio .portada-carrusel__texto p {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+    line-height: 1.5;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* Flechas a los lados de la imagen */
+#inicio .carrusel__flecha {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.65);
+    color: #ffffff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#inicio .carrusel__flecha--anterior {
+    left: 12px;
+}
+
+#inicio .carrusel__flecha--siguiente {
+    right: 12px;
+}
+
+#inicio .carrusel__flecha:hover {
+    background: #ffffff;
+    color: #166534;
+}
+
+#inicio .carrusel__flecha:focus-visible,
+#inicio .carrusel__punto:focus-visible {
+    outline-color: var(--color-focus);
+}
+
+/* Puntos indicadores dentro de la portada */
+#inicio .carrusel__puntos {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0.25rem;
+}
+
+#inicio .carrusel__punto {
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+}
+
+#inicio .carrusel__punto[aria-current="true"] {
+    background: #ffffff;
+}
+
+/* Adaptación a pantallas pequeñas */
+@media (max-width: 560px) {
+    #inicio.portada-carrusel {
+        padding: 0.75rem 0.5rem;
+    }
+
+    #inicio .carrusel__viewport {
+        height: 300px;
+    }
+
+    #inicio .portada-carrusel__texto {
+        bottom: 42px;
+        width: calc(100% - 72px);
+        padding: 0.75rem 0.5rem;
+    }
+
+    #inicio .portada-carrusel__texto h1 {
+        font-size: 1.4rem;
+    }
+
+    #inicio .portada-carrusel__texto p {
+        font-size: 0.9rem;
+    }
+
+    #inicio .carrusel__flecha {
+        width: 34px;
+        height: 34px;
+        font-size: 1.6rem;
+    }
+
+    #inicio .carrusel__flecha--anterior {
+        left: 6px;
+    }
+
+    #inicio .carrusel__flecha--siguiente {
+        right: 6px;
+    }
+}
+
+html {
+    scroll-padding-top: 90px;
+}
+
+/* FORMULARIO: AGENDA TU RUTA*/
+
+.rutas-page {
     max-width: 1000px;
     margin: 48px auto;
     padding: 32px 24px;
 }
 
-.rutas-pagina h1 {
+.rutas-page h1 {
     margin-bottom: 8px;
-    color: var(--color-primary-dark);
+    color: var(--color-primary-text);
 }
 
 .rutas-intro {
@@ -678,7 +911,7 @@ footer {
 }
 
 .campo-ruta label span {
-    color: #b42318;
+    color: var(--color-error);
 }
 
 .campo-ruta input,
@@ -693,20 +926,14 @@ footer {
     font: inherit;
 }
 
-.campo-ruta input:focus-visible,
-.campo-ruta select:focus-visible {
-    outline: 3px solid var(--color-primary-dark);
-    outline-offset: 2px;
-}
-
 .btn-agendar-ruta {
     min-height: 46px;
     margin-top: 22px;
     padding: 10px 22px;
     border: 0;
     border-radius: 8px;
-    background: var(--color-primary-dark);
-    color: #fff;
+    background: var(--color-action-bg);
+    color: var(--color-action-text);
     font: inherit;
     font-weight: 700;
     cursor: pointer;
@@ -714,12 +941,6 @@ footer {
 
 .btn-agendar-ruta:hover {
     filter: brightness(0.92);
-}
-
-.btn-agendar-ruta:focus-visible,
-.resultado-ruta:focus-visible {
-    outline: 3px solid var(--color-primary-dark);
-    outline-offset: 3px;
 }
 
 .resultado-ruta:not(:empty) {
@@ -736,7 +957,7 @@ footer {
 }
 
 @media (max-width: 600px) {
-    .rutas-pagina {
+    .rutas-page {
         margin: 24px auto;
         padding: 24px 16px;
     }
@@ -795,100 +1016,5 @@ footer {
 
     #inicio .carrusel__punto[aria-current="true"] {
         transform: scale(1.15);
-    }
-}
-
-.turismo-img {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-}
-
-.turismo-card {
-    padding: 0;
-    background: var(--color-bg);
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-    border-top: 4px solid var(--color-primary);
-    border-radius: var(--bs-border-radius);
-    overflow: hidden;
-}
-
-.turismo-card .card-body {
-    padding: 1.25rem;
-}
-
-.turismo-card .card-title {
-    color: var(--color-text);
-}
-
-.turismo-card .card-text {
-    color: var(--color-text-light);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .turismo-card {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .turismo-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-    }
-}
-
-@media (max-width: 560px) {
-
-
-    .turismo-page header {
-        grid-template-columns: 1fr auto;
-        grid-template-areas:
-            "logo accesibilidad"
-            "busqueda busqueda"
-            "menu menu";
-        gap: 0.75rem;
-        padding: 0.75rem 1rem;
-    }
-
-    .turismo-page .logo {
-        min-width: 0;
-        font-size: 1.2rem;
-    }
-
-    .turismo-page .logo span {
-        white-space: nowrap;
-    }
-
-    .turismo-page search {
-        grid-area: busqueda;
-        max-width: none;
-        min-width: 0;
-    }
-
-    .turismo-page .accesibilidad {
-        justify-content: flex-end;
-        gap: 0.35rem;
-    }
-
-    .turismo-page nav {
-        width: 100%;
-        padding: 0.5rem 0;
-    }
-
-    .turismo-page .menu {
-        justify-content: center;
-        gap: 0.75rem;
-        padding: 0;
-        margin: 0;
-    }
-
-    .turismo-page main > .container {
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
-
-    .turismo-page footer {
-        width: 100%;
-        margin-top: 2rem;
     }
 }
