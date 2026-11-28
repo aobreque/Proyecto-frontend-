@@ -1,6 +1,7 @@
 import { API_RUTAS_BASE_URL, obtener } from "./api.js";
 import { duracionEnMinutos, formatearDuracion } from "./duracion.js";
 import { filtrarRutas } from "./rutas-utils.js";
+import { guardarRegistros, obtenerRegistros } from "./almacenamiento.js";
 const listaRutas = document.querySelector("#lista-rutas-publicadas");
 const panelItinerario = document.querySelector("#panel-itinerario");
 const detalleItinerario = document.querySelector("#detalle-itinerario");
@@ -113,7 +114,12 @@ async function cargarRutas() {
         if (!Array.isArray(datos) || !datos.every(esRuta)) {
             throw new Error("La respuesta no contiene una lista válida de rutas.");
         }
-
+        // Guardar una copia local de las rutas recibidas.
+        try {
+            await guardarRegistros("rutas", datos);
+        } catch (errorAlmacenamiento) {
+            console.warn("No se pudieron guardar las rutas localmente.", errorAlmacenamiento);
+        }
         // 2. Si MockAPI funciona, utilizar sus datos.
         rutasDisponibles = datos;
         cargandoPublicadas = false;
@@ -131,7 +137,35 @@ async function cargarRutas() {
 
         // 3. Si MockAPI falla, intentar cargar el respaldo local.
         console.warn("MockAPI no está disponible. Utilizando respaldo local.", errorApi);
+        // 3. Intentar recuperar las rutas almacenadas en IndexedDB.
+        try {
+            const rutasLocales = await obtenerRegistros("rutas");
 
+            if (Array.isArray(rutasLocales) && rutasLocales.length > 0 &&
+                rutasLocales.every(esRuta)) {
+
+                rutasDisponibles = rutasLocales;
+                cargandoPublicadas = false;
+                errorPublicadas = "";
+
+                mostrarRutas(
+                    filtrarRutas(
+                        rutasDisponibles,
+                        filtrosPublicados.origen,
+                        filtrosPublicados.destino
+                    )
+                );
+
+                if (anunciosRuta) {
+                    anunciosRuta.textContent =
+                        "Estamos mostrando rutas guardadas localmente porque el servicio principal no está disponible.";
+                }
+
+                return;
+            }
+        } catch (errorLocal) {
+            console.warn("No se pudieron recuperar las rutas locales.", errorLocal);
+        }
         try {
             const respuestaRespaldo = await fetch(
                 new URL("../datos/rutas-respaldo.json", import.meta.url)
@@ -174,7 +208,7 @@ async function cargarRutas() {
 
             cargandoPublicadas = false;
             errorPublicadas =
-                `No se pudieron cargar las rutas desde MockAPI ni desde el respaldo local. ${detalle}`;
+                `No se pudieron cargar las rutas desde MockAPI, IndexedDB ni desde el respaldo local. ${detalle}`;
 
             mostrarEstado(errorPublicadas);
         }
