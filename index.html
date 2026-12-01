@@ -6,13 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Descubre rutas, destinos turísticos y comercios locales de La Araucanía con EcoRuta.">
     <title>EcoRuta</title>
-
-    <!-- Bootstrap -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
+        <!-- Bootstrap 5.3.8 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/bootstrap-adapt.css">
 </head>
 
 <body>
@@ -24,151 +21,121 @@
     <p id="anuncios" class="sr-only" aria-live="polite"></p>
 
     <!-- ENCABEZADO -->
-    <header>
-        <nav class="navbar navbar-expand-lg bg-body-tertiary">
-            <div class="container-fluid">
+    <header class="ecoruta-header">
+        <div class="logo">
+            <img
+                src="assets/imagenes/bus.v2.png"
+                alt=""
+                class="bus"
+            >
+            <span>EcoRuta</span>
+        </div>
 
-                <!-- LOGO -->
-                <a class="navbar-brand d-flex align-items-center gap-2 logo" href="#inicio">
-                    <img
-                        src="assets/imagenes/bus.v2.png"
-                        alt=""
-                        class="bus"
-                    >
-                    <span>EcoRuta</span>
-                </a>
+        <search>
+            <input
+                type="search"
+                id="buscar"
+                placeholder="Buscar ruta o destino..."
+                aria-label="Buscar ruta o destino"
+            >
 
-                <!-- BOTÓN PARA MENÚ MÓVIL -->
-                <button
-                    class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#menuPrincipal"
-                    aria-controls="menuPrincipal"
-                    aria-expanded="false"
-                    aria-label="Abrir menú de navegación"
-                >
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+            <button
+                type="button"
+                class="btn-buscar"
+                aria-label="Buscar"
+            ></button>
+        </search>
 
-                <!-- CONTENIDO DE NAVEGACIÓN -->
-                <div class="collapse navbar-collapse" id="menuPrincipal">
+        <!-- CONTROLES DE ACCESIBILIDAD -->
+        <div
+            class="accesibilidad"
+            role="toolbar"
+            aria-label="Accesibilidad"
+        >
+            <button
+                type="button"
+                id="btn-letra-mas"
+                aria-label="Aumentar tamaño de letra"
+            >
+                A+
+            </button>
 
-                    <!-- BUSCADOR -->
-                    <form class="d-flex mx-lg-3 my-3 my-lg-0" role="search">
-                        <input
-                            type="search"
-                            id="buscar"
-                            class="form-control"
-                            placeholder="Buscar ruta o destino..."
-                            aria-label="Buscar ruta o destino"
-                        >
+            <button
+                type="button"
+                id="btn-letra-menos"
+                aria-label="Disminuir tamaño de letra"
+            >
+                A-
+            </button>
 
-                        <button
-                            type="button"
-                            class="btn btn-success ms-2 btn-buscar"
-                            aria-label="Buscar"
-                        >
-                            Buscar
-                        </button>
-                    </form>
+            <button
+                type="button"
+                id="btn-modo-oscuro"
+                aria-label="Alternar modo oscuro"
+                aria-pressed="false"
+            >
+                🌙
+            </button>
+        </div>
 
-                    <!-- CONTROLES DE ACCESIBILIDAD -->
-                    <div
-                        class="accesibilidad d-flex align-items-center gap-2 my-2 my-lg-0"
-                        role="toolbar"
-                        aria-label="Accesibilidad"
-                    >
-                        <button
-                            type="button"
-                            id="btn-letra-mas"
-                            class="btn btn-outline-success btn-sm"
-                            aria-label="Aumentar tamaño de letra"
-                        >
-                            A+
-                        </button>
-
-                        <button
-                            type="button"
-                            id="btn-letra-menos"
-                            class="btn btn-outline-success btn-sm"
-                            aria-label="Disminuir tamaño de letra"
-                        >
-                            A-
-                        </button>
-
-                        <button
-                            type="button"
-                            id="btn-modo-oscuro"
-                            class="btn btn-outline-success btn-sm"
-                            aria-label="Alternar modo oscuro"
-                            aria-pressed="false"
-                        >
-                            🌙
-                        </button>
-                    </div>
-
-                    <!-- NAVEGACIÓN -->
-                    <ul class="navbar-nav ms-auto menu">
-                        <li class="nav-item">
-                            <a class="nav-link" href="#inicio">Inicio</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link" href="#servicios">Servicios</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link" href="#quienes-somos">Quiénes somos</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link" href="#contacto">Contacto</a>
-                        </li>
-                    </ul>
-
-                </div>
-            </div>
+        <!-- NAVEGACIÓN -->
+        <nav aria-label="Navegación principal" class="ecoruta-nav">
+            <ul class="menu d-flex flex-wrap justify-content-center gap-3">
+                <li>
+                    <a href="#inicio" aria-current="page">Inicio</a>
+                </li>
+                <li>
+                    <a href="paginas/turismo.html">Turismo</a>
+                </li>
+                <li>
+                    <a href="paginas/rutas.html">Rutas</a>
+                </li>
+                <li>
+                    <a href="paginas/comercios-locales.html">Comercios locales</a>
+                </li>
+                <li>
+                    <a href="#contacto">Contacto</a>
+                </li>
+            </ul>
         </nav>
     </header>
-
-
     <!-- CONTENIDO PRINCIPAL -->
-    <main id="main-content">
+    <main id="main-content" class="ecoruta-main">
 
         <!-- PORTADA Y CARRUSEL -->
         <section
             id="inicio"
-            class="hero portada-carrusel container-fluid p-0"
+            class="hero portada-carrusel"
             aria-label="Destinos recomendados"
         >
-            <div class="carrusel position-relative overflow-hidden">
+
+            <div class="carrusel">
 
                 <!-- IMÁGENES -->
                 <div class="carrusel__viewport">
                     <div class="carrusel__track">
 
                         <img
-                            src="assets/Imagenes_carrusel/img1.webp"
+                            src="assets/imagenes/carrusel/img1.webp"
                             alt="Destino turístico de la Araucanía">
 
                         <img
-                            src="assets/Imagenes_carrusel/img2.webp"
+                            src="assets/imagenes/carrusel/img2.webp"
                             alt="Emprendimiento local de la región">
 
                         <img
-                            src="assets/Imagenes_carrusel/img3.webp"
+                            src="assets/imagenes/carrusel/img3.webp"
                             alt="Emprendimiento de la Araucanía">
 
                         <img
-                            src="assets/Imagenes_carrusel/img4.webp"
+                            src="assets/imagenes/carrusel/img4.webp"
                             alt="Paisaje natural de la región">
 
                     </div>
                 </div>
 
-                <!-- TEXTO SUPERPUESTO -->
-                <div class="portada-carrusel__texto position-absolute top-50 start-50 translate-middle text-center w-100 px-3">
+                <!-- TEXTO SUPERPUESTO A LA IMAGEN -->
+                <div class="portada-carrusel__texto">
                     <h1>Tu viaje consciente comienza aquí</h1>
 
                     <p>
@@ -180,7 +147,7 @@
                 <!-- FLECHAS DEL CARRUSEL -->
                 <button
                     type="button"
-                    class="carrusel__flecha carrusel__flecha--anterior position-absolute top-50 start-0 translate-middle-y"
+                    class="carrusel__flecha carrusel__flecha--anterior"
                     id="anterior"
                     aria-label="Mostrar imagen anterior"
                 >
@@ -189,7 +156,7 @@
 
                 <button
                     type="button"
-                    class="carrusel__flecha carrusel__flecha--siguiente position-absolute top-50 end-0 translate-middle-y"
+                    class="carrusel__flecha carrusel__flecha--siguiente"
                     id="siguiente"
                     aria-label="Mostrar imagen siguiente"
                 >
@@ -198,131 +165,121 @@
 
                 <!-- INDICADORES -->
                 <div
-                    class="carrusel__puntos position-absolute bottom-0 start-50 translate-middle-x"
+                    class="carrusel__puntos"
                     id="puntos"
                     aria-label="Seleccionar imagen del carrusel"
                 ></div>
 
             </div>
+
         </section>
 
-<!-- SERVICIOS -->
-        <section id="servicios" class="container py-5">
-            <h2 class="text-center mb-4">Servicios</h2>
+        <!-- SERVICIOS -->
+        <section id="servicios" class="servicios container-xxl">
 
-            <div class="row g-4">
-                
-                <!-- Tarjeta 1: Rutas -->
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm border-0">
-                        <div class="card-body d-flex flex-column">
-                            <h3 class="card-title h5 text-success">Rutas</h3>
-                            <p class="card-text text-muted">
-                                Encuentra rutas turísticas recomendadas.
-                            </p>
-                            <a href="paginas/rutas.html" class="btn btn-outline-success mt-auto align-self-start">Ver rutas</a>
-                        </div>
-                    </div>
-                </div>
+            <h2>Servicios</h2>
 
-                <!-- Tarjeta 2: Turismo -->
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm border-0">
-                        <div class="card-body d-flex flex-column">
-                            <h3 class="card-title h5 text-success">Turismo</h3>
-                            <p class="card-text text-muted">
-                                Descubre destinos y lugares turísticos de la zona.
-                            </p>
-                            <a href="paginas/turismo.html" class="btn btn-outline-success mt-auto align-self-start">Explorar turismo</a>
-                        </div>
-                    </div>
-                </div>
+            <ul class="grid row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 list-unstyled ecoruta-bootstrap-grid">
 
-                <!-- Tarjeta 3: Comercios locales -->
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm border-0">
-                        <div class="card-body d-flex flex-column">
-                            <h3 class="card-title h5 text-success">Comercios locales</h3>
-                            <p class="card-text text-muted">
-                                Conoce emprendimientos y comercios que puedes encontrar durante tu viaje.
-                            </p>
-                            <a href="paginas/comercios-locales.html" class="btn btn-outline-success mt-auto align-self-start">Ver comercios</a>
-                        </div>
-                    </div>
-                </div>
+                <li class="col">
+                    <a href="paginas/rutas.html" class="card h-100 ecoruta-service-card">
+                        <h3>Rutas</h3>
+                        <p>
+                            Encuentra rutas turísticas recomendadas.
+                        </p>
+                    </a>
+                </li>
 
-            </div>
+                <li class="col">
+                    <a href="paginas/turismo.html" class="card h-100 ecoruta-service-card">
+                        <h3>Turismo</h3>
+                        <p>
+                            Descubre destinos y lugares turísticos de la zona.
+                        </p>
+                    </a>
+                </li>
+
+                <li class="col">
+                    <a href="paginas/comercios-locales.html" class="card h-100 ecoruta-service-card">
+                        <h3>Comercios locales</h3>
+                        <p>
+                            Conoce emprendimientos y comercios que puedes
+                            encontrar durante tu viaje.
+                        </p>
+                    </a>
+                </li>
+
+            </ul>
+
         </section>
 
         <!-- QUIÉNES SOMOS -->
-        <section id="quienes-somos" class="container py-5">
-            <div class="row justify-content-center text-center mb-5">
-                <div class="col-lg-8">
-                    <h2 class="fw-bold mb-3">Quiénes somos</h2>
-                    <p class="lead text-muted">
-                        Somos EcoRuta, una plataforma que reúne rutas de transporte,
-                        destinos turísticos y comercios locales de La Araucanía,
-                        para que viajes de forma segura y consciente.
+        <section id="quienes-somos" class="quienes-somos container-xxl">
+
+            <h2>Quiénes somos</h2>
+
+            <p class="quienes-intro">
+                Somos EcoRuta, una plataforma que reúne rutas de transporte,
+                destinos turísticos y comercios locales de La Araucanía,
+                para que viajes de forma segura y consciente.
+            </p>
+
+            <ul class="valores row row-cols-1 row-cols-md-3 g-4 list-unstyled ecoruta-valores">
+
+                <li tabindex="0" class="col">
+                    <span class="valor-icono" aria-hidden="true">✔</span>
+                    <h3>Misión</h3>
+                    <p>
+                        Facilitar el acceso a información de rutas y destinos
+                        de la región en un solo lugar.
                     </p>
-                </div>
-            </div>
+                </li>
 
-            <div class="row g-4">
-                <!-- Misión -->
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm border-0 text-center p-3">
-                        <div class="card-body">
-                            <div class="text-success fs-2 mb-3" aria-hidden="true">✔</div>
-                            <h3 class="card-title h5">Misión</h3>
-                            <p class="card-text text-muted">
-                                Facilitar el acceso a información de rutas y destinos
-                                de la región en un solo lugar.
-                            </p>
-                        </div>
-                    </div>
-                </div>
+                <li tabindex="0" class="col">
+                    <span class="valor-icono" aria-hidden="true">✔</span>
+                    <h3>Visión</h3>
+                    <p>
+                        Ser la guía de viaje de referencia para quienes
+                        recorren La Araucanía.
+                    </p>
+                </li>
 
-                <!-- Visión -->
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm border-0 text-center p-3">
-                        <div class="card-body">
-                            <div class="text-success fs-2 mb-3" aria-hidden="true">✔</div>
-                            <h3 class="card-title h5">Visión</h3>
-                            <p class="card-text text-muted">
-                                Ser la guía de viaje de referencia para quienes
-                                recorren La Araucanía.
-                            </p>
-                        </div>
-                    </div>
-                </div>
+                <li tabindex="0" class="col">
+                    <span class="valor-icono" aria-hidden="true">✔</span>
+                    <h3>Valores</h3>
+                    <p>
+                        Seguridad, accesibilidad y apoyo al comercio local.
+                    </p>
+                </li>
 
-                <!-- Valores -->
-                <div class="col-md-4">
-                    <div class="card h-100 shadow-sm border-0 text-center p-3">
-                        <div class="card-body">
-                            <div class="text-success fs-2 mb-3" aria-hidden="true">✔</div>
-                            <h3 class="card-title h5">Valores</h3>
-                            <p class="card-text text-muted">
-                                Seguridad, accesibilidad y apoyo al comercio local.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </ul>
+
+        </section>
+
+        <!-- CONTACTO -->
+        <section id="contacto" class="contacto container-xxl">
+
+            <h2>Contacto</h2>
+
+            <address>
+                <a href="mailto:Ecoruta@email.cl">Ecoruta@email.cl</a>
+                <br>
+                <a href="tel:+56912345678">+56 9 1234 5678</a>
+            </address>
+
         </section>
 
     </main>
 
     <!-- PIE DE PÁGINA -->
-    <footer class="bg-body-tertiary text-center py-4 border-top">
-        <div class="container">
-            <p class="text-muted mb-0">&copy; 2026 EcoRuta. Todos los derechos reservados.</p>
-        </div>
+    <footer>
+        <p>&copy; 2026 EcoRuta. Todos los derechos reservados.</p>
     </footer>
 
-    <!--Aqui el bootstrap de Javascript-->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/main.js"></script>
-
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/carrusel.js"></script>
+    <script type="module" src="js/busqueda.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
 </body>
 </html>

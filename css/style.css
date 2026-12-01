@@ -1,40 +1,3 @@
-:root {
-    --color-primary: #3af12d;
-    --color-primary-dark: #238e0d;
-    --color-secondary: #17cf51;
-    --color-secondary-dark: #238e0d;
-    --color-tertiary:#1f2e2a;
-
-    --color-text: #1f2937;
-    --color-text-light: #52606d;
-    --color-bg: #ffffff;
-    --color-bg-alt: #f4faf9;
-    --color-border: #e2e8f0;
-
-    --radius: 12px;
-    --transition: 0.25s ease;
-    --header-height: 4.5rem;
-}
-
-body.modo-oscuro {
-    --color-primary: #26d773;
-    --color-primary-dark: #2bcc89;
-    --color-secondary: #15c48f;
-    --color-secondary-dark: #0d8e7b;
-    --color-tertiary:#effbf4;
-
-    --color-text: #ffffff;
-    --color-text-light: #cbd5e1;
-    --color-bg: #272632;
-    --color-bg-alt: #293c42;
-    --color-border: #3a3a3a;
-}
-
-body.modo-oscuro a:focus-visible,
-body.modo-oscuro button:focus-visible {
-    outline-color: var(--color-primary);
-}
-
 .sr-only {
     position: absolute;
     width: 1px;
@@ -54,7 +17,6 @@ body.modo-oscuro button:focus-visible {
 }
 
 html {
-    scroll-behavior: smooth;
     scroll-padding-top: var(--header-height);
 }
 
@@ -76,8 +38,8 @@ img {
     top: 0;
     left: -9999px;
     z-index: 1000;
-    background: var(--color-primary-dark);
-    color: #fff;
+    background: var(--color-action-bg);
+    color: var(--color-action-text);
     padding: 0.75rem 1.25rem;
     border-radius: 0 0 8px 0;
     font-weight: 600;
@@ -89,14 +51,13 @@ img {
 }
 
 a:focus-visible,
-button:focus-visible {
-    outline: 3px solid var(--color-primary-dark);
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--color-focus);
     outline-offset: 3px;
     border-radius: 4px;
-}
-
-.hero :focus-visible {
-    outline-color: #ffffff;
 }
 
 header {
@@ -126,7 +87,7 @@ header {
     font-size: 1.4rem;
     font-weight: 800;
     letter-spacing: -0.01em;
-    color: var(--color-primary-dark);
+    color: var(--color-primary-text);
 }
 
 search {
@@ -141,7 +102,6 @@ search {
     border: 1.5px solid var(--color-border);
     border-radius: 999px;
     padding: 0.3rem 0.3rem 0.3rem 1.2rem;
-    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 search:focus-within {
@@ -212,7 +172,6 @@ nav {
     text-decoration: none;
     color: var(--color-text);
     font-weight: 600;
-    transition: color var(--transition);
 }
 
 .menu a::after {
@@ -223,14 +182,21 @@ nav {
     width: 0;
     height: 2px;
     background: var(--color-primary);
-    transition: width var(--transition);
 }
 
 .menu a:hover,
 .menu a:focus-visible {
-    color: var(--color-primary-dark);
+    color: var(--color-primary-text);
+}
+/* Identificar la página actual en el menú */
+.menu a[aria-current="page"] {
+    color: var(--color-primary-text);
+    font-weight: 800;
 }
 
+.menu a[aria-current="page"]::after {
+    width: 100%;
+}
 .menu a:hover::after,
 .menu a:focus-visible::after {
     width: 100%;
@@ -250,8 +216,8 @@ section {
     padding: 5.5rem 2rem;
     background: linear-gradient(
         135deg,
-        var(--color-primary-dark) 0%,
-        var(--color-secondary-dark) 100%
+        var(--color-hero-start) 0%,
+        var(--color-hero-end) 100%
     );
     color: #ffffff;
     box-shadow: 0 12px 24px rgba(6, 78, 59, 0.18);
@@ -279,6 +245,50 @@ section {
     color: var(--color-text);
 }
 
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+    list-style: none;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+    background: var(--color-bg);
+    padding: 2.25rem 1.75rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+    border-top: 4px solid var(--color-primary);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.card:nth-child(2) {
+    border-top-color: var(--color-secondary);
+}
+
+.card:nth-child(3) {
+    border-top-color: var(--color-primary-dark);
+}
+
+.card:hover,
+.card:focus-within {
+    box-shadow: 0 16px 28px rgba(15, 23, 42, 0.1);
+}
+
+.card h3 {
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+    font-size: 1.15rem;
+}
+
+.card p {
+    color: var(--color-text-light);
+}
+
 .contacto {
     text-align: center;
     background: var(--color-bg-alt);
@@ -294,21 +304,9 @@ section {
     margin: 0 auto;
 }
 
-.contacto a {
-    color: #176b0a;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.contacto a:hover {
-    color: var(--color-secondary-dark);
-}
-
-
 .pagina-simple h1 {
     font-size: clamp(1.75rem, 3vw + 1rem, 2.5rem);
-    color: var(--color-primary-dark);
+    color: var(--color-primary-text);
     margin-bottom: 1rem;
 }
 
@@ -339,14 +337,14 @@ section {
 
 .cta-emprendedor__texto h1 {
     font-size: clamp(1.75rem, 3vw + 1rem, 2.5rem);
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     margin-bottom: 0.5rem;
 }
 
 .cta-emprendedor__link {
     display: inline-block;
     margin-top: 0.75rem;
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     font-weight: 700;
     text-decoration: underline;
 }
@@ -399,7 +397,7 @@ section {
     margin-top: 2rem;
     margin-bottom: 0.5rem;
     margin-left: 2rem;
-    color: var(--color-primary-dark);
+    color: var(--color-primary-text);
     font-weight: 600;
     text-decoration: none;
 }
@@ -468,48 +466,157 @@ footer {
     }
 }
 
+/* ===== Quiénes somos ===== */
+#quienes-somos {
+    max-width: 1100px;
+    margin: 64px auto;
+    padding: 56px 24px;
+    text-align: center;
+    background: linear-gradient(180deg, var(--color-bg-alt) 0%, var(--color-bg) 100%);
+    border-radius: 24px;
+}
+
+#quienes-somos .quienes-intro {
+    max-width: 720px;
+    margin: 0 auto 40px;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    text-align: center;
+    color: var(--color-text-light);
+}
+
+#quienes-somos .valores {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+}
+
+#quienes-somos .valores li {
+    padding: 32px 24px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-top: 4px solid var(--color-primary);
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    text-align: center;
+}
+
+#quienes-somos .valores li:hover {
+    box-shadow: 0 12px 28px rgba(34, 179, 34, 0.18);
+}
+
+#quienes-somos .valores li:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+}
+
+#quienes-somos .valor-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    font-size: 1.9rem;
+    background: var(--color-bg-alt);
+    border-radius: 50%;
+}
+
+#quienes-somos .valores h3 {
+    margin: 0 0 8px;
+    font-size: 1.3rem;
+    color: var(--color-primary-text);
+}
+
+#quienes-somos .valores p {
+    margin: 0;
+    line-height: 1.6;
+    color: var(--color-text-light);
+}
+
+/* ===== Control de reducción de movimiento ===== */
+#btn-reducir-movimiento[aria-pressed="true"] {
+    background-color: var(--color-action-bg);
+    color: var(--color-action-text);
+    border-color: var(--color-action-bg);
+}
+
+.reducir-movimiento *,
+.reducir-movimiento *::before,
+.reducir-movimiento *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+}
+
+/* Respeta también la preferencia del sistema operativo */
 @media (prefers-reduced-motion: reduce) {
-    #quienes-somos .valores li {
-        transition: none;
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
     }
+
     #quienes-somos .valores li:hover {
         transform: none;
     }
 }
 
+
 :root {
-    --color-primary: #15803d;
-    --color-primary-dark: #166534;
-    --color-secondary: #16a34a;
-    --color-secondary-dark: #166534;
+    --color-primary: #3af12d;
+    --color-primary-dark: #2ecc2b;
+    --color-primary-text: #20770d;
+    --color-secondary: #17cf51;
+    --color-secondary-dark: #238e0d;
+    --color-secondary-text: #20770d;
 
     --color-text: #1f2937;
     --color-text-light: #52606d;
+    --color-tertiary: #1f2e2a;
 
     --color-bg: #ffffff;
     --color-bg-alt: #f4faf9;
-    --color-border: #d1d5db;
+    --color-border: #e2e8f0;
+    --color-focus: #238e0d;
+    --color-action-bg: #3af12d;
+    --color-action-text: #1f2e2a;
+    --color-error: #a51d15;
+    --color-hero-start: #1d760d;
+    --color-hero-end: #14532d;
+
+    --radius: 12px;
+    --transition: 0.25s ease;
+    --header-height: 4.5rem;
 }
 
 /* Colores para el modo oscuro */
 body.modo-oscuro {
-    --color-primary: #4ade80;
-    --color-primary-dark: #86efac;
-    --color-secondary: #34d399;
-    --color-secondary-dark: #6ee7b7;
+    --color-primary: #26d773;
+    --color-primary-dark: #2bcc89;
+    --color-primary-text: #2bcc89;
+    --color-secondary: #15c48f;
+    --color-secondary-dark: #0d8e7b;
+    --color-secondary-text: #15c48f;
+    --color-tertiary: #effbf4;
 
     --color-text: #f9fafb;
     --color-text-light: #d1d5db;
 
     --color-bg: #272632;
     --color-bg-alt: #293c42;
-    --color-border: #4b5563;
-}
-
-/* 2. Corregir colores de textos y enlaces */
-body {
-    color: var(--color-text);
-    background-color: var(--color-bg);
+    --color-border: #3a3a3a;
+    --color-focus: #26d773;
+    --color-action-bg: #26d773;
+    --color-action-text: #1f2e2a;
+    --color-error: #ff8a80;
+    --color-hero-start: #166534;
+    --color-hero-end: #14532d;
 }
 
 .servicios h2,
@@ -528,23 +635,24 @@ body {
 }
 
 .contacto a {
-    color: var(--color-primary-dark);
+    color: var(--color-primary-text);
 }
 
 .contacto a:hover {
-    color: var(--color-secondary-dark);
+    color: var(--color-secondary-text);
 }
 
 /* 3. Reducir el fondo verde de la portada */
 #inicio.portada-carrusel {
+    --color-focus: #ffffff;
     width: 100%;
     max-width: 100%;
     margin: 0;
     padding: 1.25rem 1rem;
     background: linear-gradient(
         135deg,
-        var(--color-primary-dark),
-        var(--color-secondary-dark)
+        var(--color-hero-start),
+        var(--color-hero-end)
     );
     border-radius: 0;
     box-shadow: none;
@@ -595,7 +703,6 @@ body {
     display: flex;
     width: 100%;
     height: 100%;
-    transition: transform 0.35s ease;
 }
 
 /* Imágenes del carrusel */
@@ -608,7 +715,7 @@ body {
     object-fit: cover;
 }
 
-/* 5. Texto superpuesto sobre las imágenes */
+/* Texto superpuesto sobre las imágenes */
 #inicio .portada-carrusel__texto {
     position: absolute;
     z-index: 2;
@@ -641,7 +748,7 @@ body {
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
 }
 
-/* 6. Flechas a los lados de la imagen */
+/* Flechas a los lados de la imagen */
 #inicio .carrusel__flecha {
     position: absolute;
     z-index: 3;
@@ -677,11 +784,10 @@ body {
 
 #inicio .carrusel__flecha:focus-visible,
 #inicio .carrusel__punto:focus-visible {
-    outline: 3px solid #ffffff;
-    outline-offset: 3px;
+    outline-color: var(--color-focus);
 }
 
-/* 7. Puntos indicadores dentro de la portada */
+/* Puntos indicadores dentro de la portada */
 #inicio .carrusel__puntos {
     position: absolute;
     z-index: 3;
@@ -708,10 +814,9 @@ body {
 
 #inicio .carrusel__punto[aria-current="true"] {
     background: #ffffff;
-    transform: scale(1.15);
 }
 
-/* 8. Adaptación a pantallas pequeñas */
+/* Adaptación a pantallas pequeñas */
 @media (max-width: 560px) {
     #inicio.portada-carrusel {
         padding: 0.75rem 0.5rem;
@@ -750,63 +855,166 @@ body {
     }
 }
 
-/* Respetar la preferencia de movimiento reducido */
-@media (prefers-reduced-motion: reduce) {
-    #inicio .carrusel__track {
-        transition: none;
+html {
+    scroll-padding-top: 90px;
+}
+
+/* FORMULARIO: AGENDA TU RUTA*/
+
+.rutas-page {
+    max-width: 1000px;
+    margin: 48px auto;
+    padding: 32px 24px;
+}
+
+.rutas-page h1 {
+    margin-bottom: 8px;
+    color: var(--color-primary-text);
+}
+
+.rutas-intro {
+    max-width: 700px;
+    margin-bottom: 24px;
+}
+
+.form-ruta {
+    padding: 24px;
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+.ayuda-formulario,
+.nota-rutas {
+    color: var(--color-text-light);
+    font-size: 0.95rem;
+}
+
+.ayuda-formulario {
+    margin-bottom: 18px;
+}
+
+.campos-ruta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.campo-ruta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.campo-ruta label {
+    font-weight: 650;
+}
+
+.campo-ruta label span {
+    color: var(--color-error);
+}
+
+.campo-ruta input,
+.campo-ruta select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.btn-agendar-ruta {
+    min-height: 46px;
+    margin-top: 22px;
+    padding: 10px 22px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--color-action-bg);
+    color: var(--color-action-text);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-agendar-ruta:hover {
+    filter: brightness(0.92);
+}
+
+.resultado-ruta:not(:empty) {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border-left: 4px solid var(--color-primary-dark);
+    border-radius: 6px;
+    background: var(--color-bg);
+    line-height: 1.6;
+}
+
+.nota-rutas {
+    margin-top: 18px;
+}
+
+@media (max-width: 600px) {
+    .rutas-page {
+        margin: 24px auto;
+        padding: 24px 16px;
+    }
+
+    .form-ruta {
+        padding: 18px 14px;
+    }
+
+    .campos-ruta {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .btn-agendar-ruta {
+        width: 100%;
     }
 }
 
-/* esto es para la lectura con tab del quienes somos*/
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-    outline: 3px solid #f59e0b;
-    outline-offset: 4px;
-    border-radius: 4px;
+ .rutas-page > section {
+    padding: 2rem 0;
+    max-width: none;
 }
 
-/* 1. Fondo general de la página y texto base */
-body.modo-oscuro {
-    background-color: #272632 !important;
-    color: #f9fafb !important;
+[hidden] {
+    display: none !important;
 }
 
-/* 2. Barra de navegación superior y footer oscuros */
-body.modo-oscuro .navbar,
-body.modo-oscuro .bg-body-tertiary,
-body.modo-oscuro footer {
-    background-color: #1f2937 !important;
-    color: #f9fafb !important;
-}
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
 
-/* 3. Textos y enlaces dentro de la barra de navegación */
-body.modo-oscuro .navbar .nav-link,
-body.modo-oscuro .navbar-brand span {
-    color: #f9fafb !important;
-}
+    search {
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
 
-/* 4. Tarjetas de servicios y quiénes somos */
-body.modo-oscuro .card {
-    background-color: #293c42 !important;
-    color: #f9fafb !important;
-    border-color: #4b5563 !important;
-}
+    .menu a {
+        transition: color var(--transition);
+    }
 
-/* 5. Forzar que los textos y títulos dentro de las tarjetas sean blancos */
-body.modo-oscuro .card h3,
-body.modo-oscuro .card p,
-body.modo-oscuro .card-title,
-body.modo-oscuro .card-text {
-    color: #f9fafb !important;
-}
+    .menu a::after {
+        transition: width var(--transition);
+    }
 
-/* 6. Títulos principales destacados en verde claro */
-body.modo-oscuro h2 {
-    color: #86efac !important;
-}
-html {
-    scroll-padding-top: 90px;
+    #quienes-somos .valores li {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #quienes-somos .valores li:hover {
+        transform: translateY(-6px);
+    }
+
+    #inicio .carrusel__track {
+        transition: transform 0.35s ease;
+    }
+
+    #inicio .carrusel__punto[aria-current="true"] {
+        transform: scale(1.15);
+    }
 }

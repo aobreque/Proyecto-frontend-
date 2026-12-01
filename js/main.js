@@ -1,83 +1,66 @@
-const carrusel = document.querySelector('#inicio .carrusel');
-const track = carrusel?.querySelector('.carrusel__track');
-const puntos = document.getElementById('puntos');
-const btnAnterior = document.getElementById('anterior');
-const btnSiguiente = document.getElementById('siguiente');
-const anuncios = document.getElementById('anuncios');
-const btnModoOscuro = document.getElementById('btn-modo-oscuro');
-
-if (btnModoOscuro) {
-    btnModoOscuro.addEventListener('click', () => {
-        // Alterna la clase 'modo-oscuro' en el body
-        document.body.classList.toggle('modo-oscuro');
-        
-        // Actualiza el atributo de accesibilidad
-        const esOscuro = document.body.classList.contains('modo-oscuro');
-        btnModoOscuro.setAttribute('aria-pressed', esOscuro);
-    });
+// Controles de accesibilidad compartidos por las páginas del sitio.
+const botonModoOscuro = document.querySelector("#btn-modo-oscuro");
+const botonLetraMas = document.querySelector("#btn-letra-mas");
+const botonLetraMenos = document.querySelector("#btn-letra-menos");
+const botonReducirMovimiento = document.querySelector("#btn-reducir-movimiento");
+const anuncios = document.querySelector("#anuncios");
+// Recupera y aplica el modo oscuro guardado en este navegador.
+const modoOscuroActivo = localStorage.getItem("modoOscuro") === "true";
+document.body.classList.toggle("modo-oscuro", modoOscuroActivo);
+function actualizarBotonModoOscuro(activado) {
+    if (!botonModoOscuro)
+        return;
+    botonModoOscuro.setAttribute("aria-pressed", String(activado));
+    botonModoOscuro.textContent = activado ? "☀️" : "🌙";
 }
-
-
-if (carrusel && track && puntos && btnAnterior && btnSiguiente) {
-    const imagenes = track.querySelectorAll('img');
-
-    if (imagenes.length > 0) {
-        let indiceActual = 0;
-
-        // Crear los indicadores de las imagenes.
-        imagenes.forEach((imagen, indice) => {
-            const punto = document.createElement('button');
-
-            punto.type = 'button';
-            punto.classList.add('carrusel__punto');
-            punto.setAttribute(
-                'aria-label',
-                `Mostrar imagen ${indice + 1} de ${imagenes.length}`
-            );
-
-            punto.addEventListener('click', () => {
-                mostrarImagen(indice);
-            });
-
-            puntos.appendChild(punto);
-        });
-
-        const indicadores = puntos.querySelectorAll('.carrusel__punto');
-
-        // Mostrar una imagen y actualizar los indicadores.
-        function mostrarImagen(indice) {
-            indiceActual = (indice + imagenes.length) % imagenes.length;
-
-            track.style.transform = `translateX(-${indiceActual * 100}%)`;
-
-            indicadores.forEach((indicador, posicion) => {
-                if (posicion === indiceActual) {
-                    indicador.setAttribute('aria-current', 'true');
-                } else {
-                    indicador.removeAttribute('aria-current');
-                }
-            });
-
-            if (anuncios) {
-                const descripcion = imagenes[indiceActual].alt;
-
-                anuncios.textContent =
-                    `Imagen ${indiceActual + 1} de ${imagenes.length}. ` +
-                    (descripcion ? descripcion : 'Sin descripción disponible.');
-            }
-        }
-
-        // Ir a la imagen anterior.
-        btnAnterior.addEventListener('click', () => {
-            mostrarImagen(indiceActual - 1);
-        });
-
-        // Ir a la imagen siguiente.
-        btnSiguiente.addEventListener('click', () => {
-            mostrarImagen(indiceActual + 1);
-        });
-
-        // Configurar el carrusel al cargar la pagina.
-        mostrarImagen(0);
+actualizarBotonModoOscuro(modoOscuroActivo);
+botonModoOscuro?.addEventListener("click", () => {
+    const activado = document.body.classList.toggle("modo-oscuro");
+    actualizarBotonModoOscuro(activado);
+    localStorage.setItem("modoOscuro", String(activado));
+    if (anuncios) {
+        anuncios.textContent = activado
+            ? "Modo oscuro activado"
+            : "Modo oscuro desactivado";
+    }
+});
+// Limita el tamaño guardado al rango permitido: de 80 % a 200 %.
+const tamanoGuardado = Number.parseInt(localStorage.getItem("tamanoLetra") ?? "100", 10);
+let tamanoLetra = Number.isFinite(tamanoGuardado)
+    ? Math.min(200, Math.max(80, tamanoGuardado))
+    : 100;
+function aplicarTamanoLetra() {
+    document.documentElement.style.fontSize = `${tamanoLetra}%`;
+    localStorage.setItem("tamanoLetra", String(tamanoLetra));
+    if (anuncios)
+        anuncios.textContent = `Tamaño de letra: ${tamanoLetra}%`;
+}
+document.documentElement.style.fontSize = `${tamanoLetra}%`;
+botonLetraMas?.addEventListener("click", () => {
+    if (tamanoLetra < 200) {
+        tamanoLetra = Math.min(200, tamanoLetra + 10);
+        aplicarTamanoLetra();
+    }
+});
+botonLetraMenos?.addEventListener("click", () => {
+    if (tamanoLetra > 80) {
+        tamanoLetra = Math.max(80, tamanoLetra - 10);
+        aplicarTamanoLetra();
+    }
+});
+// Conserva la preferencia de movimiento reducido si la página ofrece el control.
+const claveMovimiento = "reducirMovimiento";
+function aplicarPreferenciaMovimiento(reducir) {
+    document.documentElement.classList.toggle("reducir-movimiento", reducir);
+    if (botonReducirMovimiento) {
+        botonReducirMovimiento.setAttribute("aria-pressed", String(reducir));
+        botonReducirMovimiento.setAttribute("aria-label", reducir ? "Activar animaciones y transiciones" : "Reducir animaciones y transiciones");
     }
 }
+aplicarPreferenciaMovimiento(localStorage.getItem(claveMovimiento) === "true");
+botonReducirMovimiento?.addEventListener("click", () => {
+    const reducir = !document.documentElement.classList.contains("reducir-movimiento");
+    aplicarPreferenciaMovimiento(reducir);
+    localStorage.setItem(claveMovimiento, String(reducir));
+});
+export {};
