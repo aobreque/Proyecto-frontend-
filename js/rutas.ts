@@ -2,6 +2,7 @@ import type { Ruta } from "./types.js";
 import { API_RUTAS_BASE_URL, obtener } from "./api.js";
 import { duracionEnMinutos, formatearDuracion } from "./duracion.js";
 import { filtrarRutas } from "./rutas-utils.js";
+import { crearBotonFavorito } from "./favoritos.js";
 
 const listaRutas = document.querySelector<HTMLUListElement>("#lista-rutas-publicadas");
 const panelItinerario = document.querySelector<HTMLElement>("#panel-itinerario");
@@ -112,7 +113,17 @@ function mostrarRutas(rutas: readonly Ruta[]): void {
         botonDetalle.textContent = "Ver itinerario";
         botonDetalle.addEventListener("click", () => mostrarItinerario(ruta));
 
-        cuerpo.append(titulo, resumen, botonDetalle);
+        const botonFavorito = crearBotonFavorito(
+            "ruta",
+            ruta.id
+        );
+
+        cuerpo.append(
+            titulo,
+            resumen,
+            botonDetalle,
+            botonFavorito
+        );
         contenido.appendChild(cuerpo);
         tarjeta.appendChild(contenido);
         return tarjeta;

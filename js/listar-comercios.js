@@ -1,5 +1,6 @@
 import { API_COMERCIOS_BASE_URL, obtener } from "./api.js";
 import { guardarRegistros, obtenerRegistros } from "./almacenamiento.js";
+import { crearBotonFavorito } from "./favoritos.js";
 const listaComercios = document.querySelector("#lista-comercios");
 function mostrarEstado(texto, tipo) {
     if (!listaComercios)
@@ -50,6 +51,8 @@ function crearTarjeta(comercio) {
     const enlaceContacto = crearEnlaceContacto(comercio.contacto);
     if (enlaceContacto)
         informacion.append(enlaceContacto);
+    const botonFavorito = crearBotonFavorito("comercio", comercio.id);
+    informacion.append(botonFavorito);
     articulo.append(imagen, informacion);
     return articulo;
 }
