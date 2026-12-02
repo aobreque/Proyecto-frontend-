@@ -8,6 +8,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.23",
     "typescript": "^7.0.2"
   }
 }
