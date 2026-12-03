@@ -4,6 +4,10 @@ import { duracionEnMinutos, formatearDuracion } from "./duracion.js";
 import { filtrarRutas } from "./rutas-utils.js";
 import { crearBotonFavorito } from "./favoritos.js";
 import { guardarRegistros, obtenerRegistros } from "./almacenamiento.js";
+import {
+    EVENTO_MOSTRAR_RUTA_EN_MAPA,
+    obtenerDatosRutaMapa
+} from "./rutas-mapa.js";
 
 const listaRutas = document.querySelector<HTMLUListElement>("#lista-rutas-publicadas");
 const panelItinerario = document.querySelector<HTMLElement>("#panel-itinerario");
@@ -115,17 +119,28 @@ function mostrarRutas(rutas: readonly Ruta[]): void {
         botonDetalle.textContent = "Ver itinerario";
         botonDetalle.addEventListener("click", () => mostrarItinerario(ruta));
 
+        const botonMapa = obtenerDatosRutaMapa(ruta)
+            ? document.createElement("button")
+            : null;
+        if (botonMapa) {
+            botonMapa.type = "button";
+            botonMapa.className = "btn btn-success mt-2 align-self-start";
+            botonMapa.textContent = "Ver recorrido en el mapa";
+            botonMapa.addEventListener("click", () => {
+                window.dispatchEvent(
+                    new CustomEvent(EVENTO_MOSTRAR_RUTA_EN_MAPA, { detail: ruta })
+                );
+            });
+        }
+
         const botonFavorito = crearBotonFavorito(
             "ruta",
             ruta.id
         );
 
-        cuerpo.append(
-            titulo,
-            resumen,
-            botonDetalle,
-            botonFavorito
-        );
+        cuerpo.append(titulo, resumen, botonDetalle);
+        if (botonMapa) cuerpo.appendChild(botonMapa);
+        cuerpo.appendChild(botonFavorito);
         contenido.appendChild(cuerpo);
         tarjeta.appendChild(contenido);
         return tarjeta;

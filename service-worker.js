@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = "ecoruta-v7";
+const CACHE_VERSION = "ecoruta-v8";
 const ARCHIVOS_BASE = [
     "./",
     "./index.html",
@@ -37,6 +37,7 @@ const ARCHIVOS_BASE = [
     "./js/listar-comercios.js",
     "./js/rutas.js",
     "./js/rutas-explorar.js",
+    "./js/rutas-mapa.js",
     "./js/rutas-catalogo.js",
     "./js/rutas-utils.js",
     "./js/duracion.js",

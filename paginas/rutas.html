@@ -93,7 +93,7 @@
                     <div class="campo-ruta col-12 col-md-6">
                         <label for="destino">¿A dónde quieres ir? <span aria-hidden="true">*</span></label>
                         <select id="destino" name="destino" required class="form-select">
-<option value="">Selecciona un destino</option><option value="villarrica">Villarrica y su costanera · Villarrica</option><option value="pucon">Pucón y el lago Villarrica · Pucón</option><option value="conguillio">Parque Nacional Conguillío · Melipeuco</option><option value="malalcahuello">Reserva Nacional Malalcahuello · Curacautín</option><option value="nahuelbuta">Parque Nacional Nahuelbuta · Angol</option><option value="budi">Lago Budi y entorno costero · Saavedra</option></select>
+<option value="">Selecciona un destino</option><option value="villarrica">Villarrica y su costanera · Villarrica</option><option value="pucon">Pucón y el lago Villarrica · Pucón</option><option value="lican-ray">Licán Ray · Lago Calafquén</option><option value="conguillio">Parque Nacional Conguillío · Melipeuco</option><option value="malalcahuello">Reserva Nacional Malalcahuello · Curacautín</option><option value="nahuelbuta">Parque Nacional Nahuelbuta · Angol</option><option value="budi">Lago Budi y entorno costero · Saavedra</option></select>
                     </div>
 
                     <div class="campo-ruta col-12 col-md-6">
@@ -161,14 +161,17 @@
 
                 <h2 id="titulo-mapa">Ubicación del destino</h2>
 
-                <p id="descripcion-mapa">
+                <p id="descripcion-mapa" aria-live="polite">
                     Explora la ubicación geográfica del destino seleccionado.
                 </p>
 
                 <div id="mapa-rutas"
                     role="region"
-                    aria-label="Mapa interactivo del destino seleccionado">
+                    aria-label="Mapa interactivo de la ruta seleccionada">
                 </div>
+
+                <h3 id="titulo-puntos-mapa" class="ruta-puntos-mapa__titulo">Paradas y puntos de interés</h3>
+                <ol id="lista-puntos-mapa" class="ruta-puntos-mapa" aria-labelledby="titulo-puntos-mapa"></ol>
 
             </section>
         </section>

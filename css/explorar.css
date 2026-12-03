@@ -118,6 +118,47 @@
     z-index: 1;
 }
 
+.ruta-puntos-mapa__titulo {
+    margin: 1.5rem 0 0.75rem;
+    color: var(--color-primary-text);
+    font-size: 1.15rem;
+}
+
+.ruta-puntos-mapa {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.ruta-puntos-mapa li {
+    min-width: 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-bg-alt);
+}
+
+.ruta-puntos-mapa li strong,
+.ruta-puntos-mapa li p {
+    display: block;
+    margin: 0 0 0.4rem;
+}
+
+.ruta-punto-mapa__tipo {
+    display: block;
+    margin: 0.25rem 0;
+    color: var(--color-primary-text);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.ruta-puntos-mapa a {
+    font-size: 0.9rem;
+    text-underline-offset: 3px;
+}
+
 @media (max-width: 600px) {
     #mapa-rutas {
         height: 280px;

@@ -5,12 +5,20 @@ import {
     crearBotonFavorito,
    esFavorito
 } from "./favoritos.js";
+import type { Ruta } from "./types.js";
+import {
+    calcularGeometriaRuta,
+    EVENTO_MOSTRAR_RUTA_EN_MAPA,
+    obtenerDatosRutaMapa,
+    type PuntoRutaMapa
+} from "./rutas-mapa.js";
 import type * as Leaflet from "leaflet";
 
 declare const L: typeof Leaflet;
 
 // Imágenes de los destinos existentes.
 const imagenesDestinos: Record<string, string> = {
+    "lican-ray": "../assets/imagenes/lagoLicanray_frontend.jpg",
     villarrica: "../assets/imagenes/fondo villarrica.jpg",
     pucon: "../assets/imagenes/fondo pucon.jpg",
     conguillio: "../assets/imagenes/fondo conguillio.jpg",
@@ -28,6 +36,11 @@ interface UbicacionDestino {
 
 // Coordenadas referenciales de los destinos.
 const ubicacionesDestinos: Record<string, UbicacionDestino> = {
+    "lican-ray": {
+        nombre: "Licán Ray",
+        latitud: -39.487415,
+        longitud: -72.157865
+    },
     villarrica: {
         nombre: "Villarrica",
         latitud: -39.2857,
@@ -99,6 +112,8 @@ const seccionPublicadas = document.querySelector<HTMLElement>("#seccion-publicad
 const seccionMapa = document.querySelector<HTMLElement>("#seccion-mapa");
 const contenedorMapa = document.querySelector<HTMLDivElement>("#mapa-rutas");
 const descripcionMapa = document.querySelector<HTMLElement>("#descripcion-mapa");
+const tituloMapa = document.querySelector<HTMLHeadingElement>("#titulo-mapa");
+const listaPuntosMapa = document.querySelector<HTMLOListElement>("#lista-puntos-mapa");
 
 if (
     formulario &&
@@ -109,7 +124,9 @@ if (
     seccionPublicadas &&
     seccionMapa &&
     contenedorMapa &&
-    descripcionMapa
+    descripcionMapa &&
+    tituloMapa &&
+    listaPuntosMapa
 ) {
     const form = formulario;
     const lista = listado;
@@ -121,6 +138,8 @@ if (
     const panelMapa = seccionMapa;
     const elementoMapa = contenedorMapa;
     const textoMapa = descripcionMapa;
+    const encabezadoMapa = tituloMapa;
+    const listaPuntos = listaPuntosMapa;
 
     function campo(id: string): HTMLInputElement | HTMLSelectElement {
         const elemento = form.querySelector(`#${id}`);
@@ -143,8 +162,139 @@ if (
     const soloFavoritos =
     form.querySelector<HTMLInputElement>("#solo-favoritos");
 
+    if (!(origen instanceof HTMLSelectElement)) {
+        throw new Error("El campo origen debe ser una lista desplegable.");
+    }
+
     let mapa: Leaflet.Map | null = null;
     let marcadorDestino: Leaflet.Marker | null = null;
+    let capaMarcadoresRuta: Leaflet.LayerGroup | null = null;
+    let trazoRuta: Leaflet.Polyline | null = null;
+    let solicitudRuta: AbortController | null = null;
+
+    function crearMapa(centro: Leaflet.LatLngTuple): Leaflet.Map | null {
+        if (typeof L === "undefined") {
+            textoMapa.textContent = "El mapa no está disponible en este momento.";
+            return null;
+        }
+
+        if (!mapa) {
+            mapa = L.map(elementoMapa).setView(centro, 11);
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+            }).addTo(mapa);
+        }
+
+        return mapa;
+    }
+
+    function limpiarRutaDelMapa(): void {
+        trazoRuta?.remove();
+        trazoRuta = null;
+        capaMarcadoresRuta?.clearLayers();
+        marcadorDestino?.remove();
+        marcadorDestino = null;
+    }
+
+    function etiquetaTipoPunto(tipo: PuntoRutaMapa["tipo"]): string {
+        const etiquetas: Record<PuntoRutaMapa["tipo"], string> = {
+            origen: "Inicio",
+            parada: "Parada",
+            destino: "Destino",
+            interes: "Punto de interés"
+        };
+        return etiquetas[tipo];
+    }
+
+    function renderizarPuntosMapa(puntos: PuntoRutaMapa[]): void {
+        listaPuntos.replaceChildren();
+
+        puntos.forEach((punto) => {
+            const elemento = document.createElement("li");
+            const titulo = document.createElement("strong");
+            const tipo = document.createElement("span");
+            const descripcion = document.createElement("p");
+
+            titulo.textContent = punto.nombre;
+            tipo.className = "ruta-punto-mapa__tipo";
+            tipo.textContent = etiquetaTipoPunto(punto.tipo);
+            descripcion.textContent = punto.descripcion;
+            elemento.append(titulo, tipo, descripcion);
+
+            if (punto.fuente) {
+                const fuente = document.createElement("a");
+                fuente.href = punto.fuente;
+                fuente.target = "_blank";
+                fuente.rel = "noopener noreferrer";
+                fuente.textContent = "Fuente del punto";
+                elemento.appendChild(fuente);
+            }
+
+            listaPuntos.appendChild(elemento);
+        });
+    }
+
+    function agregarMarcadoresRuta(puntos: PuntoRutaMapa[]): void {
+        if (!mapa) return;
+
+        const capa = capaMarcadoresRuta ?? L.layerGroup().addTo(mapa);
+        capaMarcadoresRuta = capa;
+        capa.clearLayers();
+
+        puntos.forEach((punto) => {
+            const color = punto.tipo === "origen"
+                ? "#167a39"
+                : punto.tipo === "destino"
+                    ? "#14532d"
+                    : punto.tipo === "interes"
+                        ? "#df7b12"
+                        : "#2775b6";
+            const marcador = L.circleMarker(
+                [punto.latitud, punto.longitud],
+                {
+                    radius: punto.tipo === "interes" ? 8 : 7,
+                    color,
+                    fillColor: color,
+                    fillOpacity: 0.9,
+                    weight: 2
+                }
+            );
+
+            const popup = document.createElement("div");
+            const nombre = document.createElement("strong");
+            const descripcion = document.createElement("p");
+            nombre.textContent = punto.nombre;
+            descripcion.textContent = punto.descripcion;
+            popup.append(nombre, descripcion);
+            marcador.bindPopup(popup);
+            marcador.addTo(capa);
+        });
+    }
+
+    function dibujarLineaRuta(
+        coordenadas: Leaflet.LatLngTuple[],
+        esquematica: boolean,
+        puntosVisibles: PuntoRutaMapa[]
+    ): void {
+        if (!mapa) return;
+
+        trazoRuta?.remove();
+        const color = getComputedStyle(document.body)
+            .getPropertyValue("--color-primary-dark")
+            .trim() || "#176b36";
+        trazoRuta = L.polyline(coordenadas, {
+            color,
+            weight: 5,
+            opacity: 0.9,
+            dashArray: esquematica ? "8 10" : undefined
+        }).addTo(mapa);
+
+        const limites = [...coordenadas];
+        puntosVisibles.forEach((punto) => {
+            limites.push([punto.latitud, punto.longitud]);
+        });
+        mapa.fitBounds(limites, { padding: [24, 24], maxZoom: 12 });
+    }
 
     // Visualiza la ubicación referencial del destino.
     function mostrarMapa(destinoSeleccionado: string): void {
@@ -156,44 +306,104 @@ if (
         }
 
         panelMapa.hidden = false;
-
-        if (typeof L === "undefined") {
-            textoMapa.textContent = "El mapa no está disponible en este momento.";
-            return;
-        }
-
+        solicitudRuta?.abort();
+        solicitudRuta = null;
+        limpiarRutaDelMapa();
+        encabezadoMapa.textContent = "Ubicación del destino";
         textoMapa.textContent =
             `Ubicación referencial de ${ubicacion.nombre}.`;
+        listaPuntos.replaceChildren();
 
         const coordenadas: Leaflet.LatLngTuple = [
             ubicacion.latitud,
             ubicacion.longitud
         ];
+        const mapaActual = crearMapa(coordenadas);
+        if (!mapaActual) return;
 
-        if (!mapa) {
-            mapa = L.map(elementoMapa).setView(coordenadas, 11);
-
-            L.tileLayer(
-                "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-                {
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                }
-            ).addTo(mapa);
-
-            marcadorDestino = L.marker(coordenadas).addTo(mapa);
-        } else {
-            mapa.setView(coordenadas, 11);
-            marcadorDestino?.setLatLng(coordenadas);
-        }
-
-        marcadorDestino?.bindPopup(
-            `<strong>${ubicacion.nombre}</strong><br>Ubicación referencial`
-        );
+        mapaActual.setView(coordenadas, 11);
+        marcadorDestino = L.marker(coordenadas).addTo(mapaActual);
+        marcadorDestino.bindPopup(`${ubicacion.nombre} · ubicación referencial`);
 
         requestAnimationFrame(() => {
-            mapa?.invalidateSize();
+            mapaActual.invalidateSize();
         });
     }
+
+    async function mostrarRutaSeleccionada(ruta: Ruta): Promise<void> {
+        const datosMapa = obtenerDatosRutaMapa(ruta);
+        if (!datosMapa) {
+            textoMapa.textContent = "No es posible conseguir esos datos para mostrar esta ruta en el mapa.";
+            return;
+        }
+
+        const puntosVisibles = [...datosMapa.puntosRecorrido, ...datosMapa.puntosInteres];
+        const puntoInicio = datosMapa.puntosRecorrido[0];
+        const coordenadasReferenciales = datosMapa.puntosRecorrido.map(
+            (punto) => [punto.latitud, punto.longitud] as Leaflet.LatLngTuple
+        );
+        const mapaActual = crearMapa([
+            puntoInicio.latitud,
+            puntoInicio.longitud
+        ]);
+        if (!mapaActual) return;
+
+        solicitudRuta?.abort();
+        const solicitudActual = new AbortController();
+        solicitudRuta = solicitudActual;
+        panelMapa.hidden = false;
+        marcadorDestino?.remove();
+        marcadorDestino = null;
+        trazoRuta?.remove();
+        trazoRuta = null;
+        capaMarcadoresRuta ??= L.layerGroup().addTo(mapaActual);
+        capaMarcadoresRuta.clearLayers();
+        encabezadoMapa.textContent = `Ruta: ${ruta.origen} → ${ruta.destino}`;
+        textoMapa.textContent = "Cargando información del trazado y sus puntos de interés.";
+        renderizarPuntosMapa(puntosVisibles);
+        agregarMarcadoresRuta(puntosVisibles);
+
+        dibujarLineaRuta(coordenadasReferenciales, true, puntosVisibles);
+        requestAnimationFrame(() => mapaActual.invalidateSize());
+
+        const reduceMovimiento = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+        panelMapa.scrollIntoView({
+            behavior: reduceMovimiento ? "auto" : "smooth",
+            block: "start"
+        });
+
+        try {
+            const geometria = await calcularGeometriaRuta(
+                datosMapa.puntosRecorrido,
+                solicitudActual.signal
+            );
+            if (solicitudRuta !== solicitudActual) return;
+
+            dibujarLineaRuta(geometria.coordenadas, false, puntosVisibles);
+            const kilometros = (geometria.distanciaMetros / 1000).toFixed(1);
+            const minutos = Math.round(geometria.duracionSegundos / 60);
+            const duracion = minutos >= 60
+                ? `${Math.floor(minutos / 60)} h ${minutos % 60} min`
+                : `${minutos} min`;
+            textoMapa.textContent =
+                `Trazado vial estimado: ${kilometros} km, ${duracion}. `
+                + "La ruta es referencial y no confirma el recorrido real de buses, horarios ni paradas.";
+        } catch (error) {
+            if (solicitudRuta !== solicitudActual || solicitudActual.signal.aborted) return;
+
+            dibujarLineaRuta(coordenadasReferenciales, true, puntosVisibles);
+            textoMapa.textContent =
+                "No es posible conseguir el trazado vial ahora. Se muestra una conexión esquemática entre puntos; no representa el camino exacto.";
+            console.warn("No se pudo calcular la geometría de la ruta.", error);
+        }
+    }
+
+    window.addEventListener(EVENTO_MOSTRAR_RUTA_EN_MAPA, (evento: Event) => {
+        const ruta = (evento as CustomEvent<Ruta>).detail;
+        if (ruta) void mostrarRutaSeleccionada(ruta);
+    });
 
     // Impide seleccionar fechas anteriores a hoy.
     const hoy = new Date();
@@ -327,6 +537,7 @@ if (
         mostrarMapa(destino.value);
 
         const destinosPublicados: Record<string, string> = {
+            "lican-ray": "Licán Ray",
             conguillio: "Conguillío",
             malalcahuello: "Malalcahuello",
             nahuelbuta: "Nahuelbuta",
@@ -391,6 +602,8 @@ if (
 
     form.addEventListener("reset", () => {
         queueMicrotask(() => {
+            solicitudRuta?.abort();
+            solicitudRuta = null;
             panelPreferencias.hidden = true;
             panelPropuestas.hidden = true;
             panelPublicadas.hidden = true;
