@@ -16,7 +16,8 @@ const imagenesDestinos: Record<string, string> = {
     conguillio: "../assets/imagenes/fondo conguillio.jpg",
     malalcahuello: "../assets/imagenes/fondo malalcahuello.jpg",
     nahuelbuta: "../assets/imagenes/fondo nahuelbuta.jpg",
-    budi: "../assets/imagenes/fondo lago budi.jpg"
+    budi: "../assets/imagenes/fondo lago budi.jpg",
+    "lican-ray": "../assets/imagenes/turismo/lican-ray.jpg"
 };
 
 // Tipo utilizado para las ubicaciones geográficas.
@@ -57,6 +58,11 @@ const ubicacionesDestinos: Record<string, UbicacionDestino> = {
         nombre: "Lago Budi",
         latitud: -38.86,
         longitud: -73.2
+    },
+        "lican-ray": {
+        nombre: "Lican Ray",
+        latitud: -39.493,
+        longitud: -72.159
     }
 };
 
@@ -67,7 +73,8 @@ const enlacesDestinos: Record<string, string> = {
     conguillio: "turismo.html#titulo-conguillio",
     malalcahuello: "turismo.html#titulo-malalcahuello",
     nahuelbuta: "turismo.html#titulo-nahuelbuta",
-    budi: "turismo.html#titulo-budi"
+    budi: "turismo.html#titulo-budi",
+    "lican-ray": "turismo.html#titulo-lican-ray"
 };
 
 export interface FiltrosRuta {
