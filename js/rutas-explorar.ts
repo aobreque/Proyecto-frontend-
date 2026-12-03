@@ -360,8 +360,12 @@ if (
     const parametros = new URLSearchParams(window.location.search);
     const parametroOrigen = parametros.get("origen");
     const parametroDestino = parametros.get("destino");
-    const origenPrecargado = parametroOrigen !== null &&
-        Array.from(origen.options).some(opcion => opcion.value === parametroOrigen);
+    const origenPrecargado =
+        parametroOrigen !== null &&
+        origen instanceof HTMLSelectElement &&
+        Array.from(origen.options).some(
+            opcion => opcion.value === parametroOrigen
+        );
 
     if (origenPrecargado && parametroOrigen) {
         origen.value = parametroOrigen;
