@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = "ecoruta-v17-impacto-local";
+const CACHE_VERSION = "ecoruta-v18-entrega-segura";
 const ARCHIVOS_BASE = [
     "./",
     "./index.html",
@@ -11,14 +11,14 @@ const ARCHIVOS_BASE = [
     "./css/bootstrap-adapt.css",
 
     // Bootstrap
-    "./node_modules/bootstrap/dist/css/bootstrap.min.css",
-    "./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js",
+    "./vendor/bootstrap/css/bootstrap.min.css",
+    "./vendor/bootstrap/js/bootstrap.bundle.min.js",
 
     // Leaflet
-    "./node_modules/leaflet/dist/leaflet.css",
-    "./node_modules/leaflet/dist/leaflet.js",
-    "./node_modules/leaflet/dist/images/marker-icon.png",
-    "./node_modules/leaflet/dist/images/marker-shadow.png",
+    "./vendor/leaflet/leaflet.css",
+    "./vendor/leaflet/leaflet.js",
+    "./vendor/leaflet/images/marker-icon.png",
+    "./vendor/leaflet/images/marker-shadow.png",
 
     // Páginas
     "./paginas/turismo.html",
@@ -44,6 +44,9 @@ const ARCHIVOS_BASE = [
 
     // Datos
     "./datos/rutas-respaldo.json",
+    "./datos/comercios-publicos.json",
+    "./js/storage.js",
+    "./js/favoritos.js",
 
     // Imágenes generales
     "./assets/imagenes/logo_ecoruta.png",
@@ -57,12 +60,21 @@ const ARCHIVOS_BASE = [
     "./assets/imagenes/persona_sonriendo_frontend.jpg",
 
     // Imágenes de destinos turísticos
-    "./assets/imagenes/fondo conguillio.jpg",
-    "./assets/imagenes/fondo lago budi.jpg",
-    "./assets/imagenes/fondo malalcahuello.jpg",
-    "./assets/imagenes/fondo nahuelbuta.jpg",
-    "./assets/imagenes/fondo pucon.jpg",
-    "./assets/imagenes/fondo villarrica.jpg",
+
+    "./assets/imagenes/turismo/conguillio.jpg",
+    "./assets/imagenes/turismo/lago-budi.jpg",
+    "./assets/imagenes/turismo/lican-ray.jpg",
+    "./assets/imagenes/turismo/malalcahuello.jpg",
+    "./assets/imagenes/turismo/nahuelbuta.jpg",
+    "./assets/imagenes/turismo/pucon.jpg",
+    "./assets/imagenes/turismo/villarrica.jpg",
+    "./assets/imagenes/comercios/el-fogon-de-cherquen.jpg",
+    "./assets/imagenes/comercios/feria-kui-kui.jpeg",
+    "./assets/imagenes/comercios/huerto-la-esperanza.avif",
+    "./assets/imagenes/comercios/la-esfera-vortice.jpg",
+    "./assets/imagenes/comercios/petiscos-araucanos.jpg",
+    "./assets/imagenes/comercios/wenteche-mapu.webp",
+    "./assets/imagenes/comercios/wuitral-casa-telar.jpg",
 
     // Imágenes del carrusel
     "./assets/imagenes/carrusel/carrusel-1.webp",

@@ -27,7 +27,7 @@ export async function guardarRegistros(almacen, registros) {
         const existentes = objectStore.getAll();
         existentes.onsuccess = () => {
             const comerciosPendientes = almacen === "comercios"
-                ? existentes.result.filter((registro) => typeof registro.id === "string" && registro.id.startsWith("local-"))
+                ? existentes.result.filter((registro) => registro.id.startsWith("local-"))
                 : [];
             objectStore.clear();
             [...comerciosPendientes, ...registros].forEach((registro) => objectStore.put(registro));
@@ -132,6 +132,10 @@ export async function guardarComercioPendiente(comercio) {
     });
 }
 export async function confirmarComercioSincronizado(comercioServidor, idLocal, idPendiente) {
+    if (!comercioServidor.id || comercioServidor.id.startsWith("local-") ||
+        !["pendiente", "aprobado", "rechazado"].includes(comercioServidor.estado ?? "")) {
+        throw new Error("No se pudo validar la solicitud sincronizada.");
+    }
     const db = await abrirBaseDatos();
     return new Promise((resolve, reject) => {
         const transaccion = db.transaction(["comercios", "pendientes"], "readwrite");

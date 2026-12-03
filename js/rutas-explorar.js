@@ -275,6 +275,12 @@ if (formulario &&
             behavior: reduceMovimiento ? "auto" : "smooth",
             block: "start"
         });
+        if (ruta.transporte.trim().toLocaleLowerCase("es").includes("pie")) {
+            const limites = puntosVisibles.map(p => [p.latitud, p.longitud]);
+            mapaActual.fitBounds(limites, { padding: [24, 24], maxZoom: 12 });
+            textoMapa.textContent = "Se muestran puntos de referencia. No disponemos de un trazado peatonal verificado; consulta senderos habilitados y condiciones locales antes de caminar.";
+            return;
+        }
         try {
             const geometria = await calcularGeometriaRuta(datosMapa.puntosRecorrido, solicitudActual.signal);
             if (solicitudRuta !== solicitudActual)

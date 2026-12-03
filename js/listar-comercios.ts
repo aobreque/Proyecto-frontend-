@@ -1,5 +1,5 @@
 import type { Comercio } from "./types.js";
-import { API_COMERCIOS_BASE_URL, obtener } from "./api.js";
+import { obtener } from "./api.js";
 import { guardarRegistros, obtenerRegistros } from "./almacenamiento.js";
 import { crearBotonFavorito,esFavorito} from "./favoritos.js";
 
@@ -136,7 +136,7 @@ function crearEnlaceContacto(contacto: string): HTMLAnchorElement | null {
 function esComercioPublicado(comercio: Comercio): boolean {
     // Los registros anteriores al flujo de moderación ya eran públicos.
     // Solo se ocultan los nuevos pendientes, rechazados o locales sin sincronizar.
-    return (comercio.estado === undefined || comercio.estado === "aprobado") &&
+    return comercio.estado === "aprobado" &&
         !comercio.id.startsWith("local-");
 }
 
@@ -189,13 +189,13 @@ async function cargarComercios(): Promise<void> {
     mostrarEstado("Cargando información", "info");
 
     try {
-        const datos = await obtener<unknown>(API_COMERCIOS_BASE_URL);
+        const datos = await obtener<unknown>(new URL("../datos/comercios-publicos.json", import.meta.url).href);
         if (!Array.isArray(datos) || !datos.every(esComercio)) {
             throw new Error("La respuesta no contiene una lista válida de comercios.");
         }
 
         try {
-            await guardarRegistros("comercios", datos);
+            await guardarRegistros("comercios", datos.filter(esComercioPublicado));
         } catch (errorAlmacenamiento: unknown) {
             console.warn("No se pudieron guardar los comercios localmente.", errorAlmacenamiento);
         }

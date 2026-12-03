@@ -177,6 +177,10 @@ export async function confirmarComercioSincronizado(
     idLocal: string,
     idPendiente: number
 ): Promise<void> {
+    if (!comercioServidor.id || comercioServidor.id.startsWith("local-") ||
+        !["pendiente", "aprobado", "rechazado"].includes(comercioServidor.estado ?? "")) {
+        throw new Error("No se pudo validar la solicitud sincronizada.");
+    }
     const db = await abrirBaseDatos();
 
     return new Promise((resolve, reject) => {

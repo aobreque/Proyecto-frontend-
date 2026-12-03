@@ -1,4 +1,3 @@
-import { API_COMERCIOS_BASE_URL, enviar } from "./api.js";
 import { guardarComercioPendiente } from "./almacenamiento.js";
 const formulario = document.querySelector("#form-comercio");
 const mensajeFormulario = document.querySelector("#mensaje-formulario");
@@ -6,14 +5,6 @@ const botonRegistrar = document.querySelector("#btn-registrar");
 const idsCampos = ["nombre", "descripcion", "ciudad", "direccion", "contacto"];
 function obtenerCampo(id) {
     return formulario?.querySelector(`#${id}`) ?? null;
-}
-function esComercio(dato) {
-    if (typeof dato !== "object" || dato === null)
-        return false;
-    const comercio = dato;
-    return (["id", "nombre", "descripcion", "ciudad", "direccion", "contacto"]
-        .every((campo) => typeof comercio[campo] === "string") &&
-        (comercio.imagen === undefined || typeof comercio.imagen === "string"));
 }
 const descripcionComercio = document.querySelector("#descripcion");
 const contadorDescripcion = document.querySelector("#contador-descripcion");
@@ -27,14 +18,6 @@ descripcionComercio?.addEventListener("input", actualizarContadorDescripcion);
 actualizarContadorDescripcion();
 function generarClientId() {
     return crypto.randomUUID();
-}
-function esErrorTemporalApi(error) {
-    if (!(error instanceof Error))
-        return false;
-    if (error.message.startsWith("No se pudo conectar con el servidor."))
-        return true;
-    const codigoHttp = Number(error.message.match(/HTTP (\d{3})/)?.[1]);
-    return codigoHttp === 408 || codigoHttp === 429 || codigoHttp >= 500;
 }
 async function guardarComercioOffline(datosComercio, clientId) {
     await guardarComercioPendiente({
@@ -168,7 +151,7 @@ if (formulario && mensajeFormulario && botonRegistrar) {
                 fechaSolicitud: new Date().toISOString()
             };
             botonRegistrar.disabled = true;
-            botonRegistrar.textContent = "Enviando solicitud...";
+            botonRegistrar.textContent = "Guardando solicitud...";
             mensajeFormulario.textContent = "Guardando tu emprendimiento…";
             mensajeFormulario.className = "cargando";
             mensajeFormulario.setAttribute("aria-busy", "true");
@@ -176,31 +159,9 @@ if (formulario && mensajeFormulario && botonRegistrar) {
             let detalleConfirmacion = "";
             try {
                 const clientId = generarClientId();
-                try {
-                    const respuestaJson = await enviar(API_COMERCIOS_BASE_URL, {
-                        ...datosComercio,
-                        clientId
-                    });
-                    if (!esComercio(respuestaJson)) {
-                        throw new Error("La respuesta no contiene un comercio válido.");
-                    }
-                    if (respuestaJson.estado !== "pendiente") {
-                        throw new Error("No se pudo confirmar el estado pendiente de la solicitud.");
-                    }
-                    tituloConfirmacion = "¡Solicitud recibida!";
-                    detalleConfirmacion =
-                        `La solicitud de “${datosComercio.nombre}” está pendiente de revisión. Nuestro equipo verificará la información antes de autorizar su publicación en EcoRuta.`;
-                }
-                catch (errorApi) {
-                    if (!esErrorTemporalApi(errorApi)) {
-                        throw errorApi;
-                    }
-                    await guardarComercioOffline(datosComercio, clientId);
-                    tituloConfirmacion =
-                        "¡Solicitud guardada localmente!";
-                    detalleConfirmacion =
-                        `La solicitud de “${datosComercio.nombre}” quedó guardada en este dispositivo. Se enviará cuando vuelva la conexión y posteriormente será revisada por el equipo de EcoRuta.`;
-                }
+                await guardarComercioOffline(datosComercio, clientId);
+                tituloConfirmacion = "Solicitud guardada en este dispositivo";
+                detalleConfirmacion = `Los datos de “${datosComercio.nombre}” se guardaron únicamente en este navegador. No se enviaron al equipo ni se publicaron. El envío para revisión estará disponible cuando se conecte un servicio protegido.`;
                 formulario.reset();
                 actualizarContadorDescripcion();
                 campos.forEach(({ id, campo }) => {
@@ -225,7 +186,7 @@ if (formulario && mensajeFormulario && botonRegistrar) {
             finally {
                 mensajeFormulario.setAttribute("aria-busy", "false");
                 botonRegistrar.disabled = false;
-                botonRegistrar.textContent = "Enviar solicitud";
+                botonRegistrar.textContent = "Guardar solicitud en este dispositivo";
             }
         });
     }

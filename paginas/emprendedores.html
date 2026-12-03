@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ingresa tu emprendimiento | EcoRuta</title>
-    <link rel="stylesheet" href="../node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../vendor/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/comercios.css">
     <link rel="stylesheet" href="../css/explorar.css">
@@ -65,6 +65,7 @@
 <main id="main-content" class="ec-contenedor ecoruta-main">
 <section class="ec-intro"><p class="ec-antetitulo">CREZCAMOS EN COMUNIDAD</p><h1>Ingresa tu emprendimiento</h1><p>Acerca tu negocio a quienes recorren La Araucanía. Cuéntanos qué ofreces y dónde encontrarte.</p></section>
 <section class="registro-comercio ec-registro container-xxl" aria-labelledby="titulo-registro"><h2 id="titulo-registro">Datos de tu emprendimiento</h2><p>Todos los campos son obligatorios. Utiliza un correo de contacto que quieras publicar junto a tu comercio.</p>
+<p role="note" class="alert alert-info">Por ahora tu solicitud se guarda solo en este dispositivo. No se envía al equipo ni se publica. El envío para revisión requiere un servicio protegido.</p>
 <form id="form-comercio" novalidate>
 
     <!-- Nombre del comercio -->
@@ -169,13 +170,12 @@
     >
 
     <small class="text-muted">
-        Este correo será visible cuando tu comercio sea aprobado.
+        Este correo no se publica al guardar la solicitud.
     </small>
 
     <!-- Aviso de revisión -->
     <div class="alert alert-info mt-3">
-        Tu solicitud será revisada por el equipo de EcoRuta
-        antes de ser publicada en el catálogo de comercios.
+        El equipo todavía no recibe estas solicitudes. Se conservan en este navegador hasta disponer de un servicio protegido para su revisión.
     </div>
 
     <!-- Botón de registro -->
@@ -183,9 +183,7 @@
         type="submit"
         id="btn-registrar"
         class="btn btn-success"
-    >
-        Enviar solicitud
-    </button>
+    >Guardar solicitud en este dispositivo</button>
 
     <!-- Mensajes de validación -->
     <div
@@ -203,6 +201,6 @@
     <script type="module" src="../js/main.js"></script>
     <script type="module" src="../js/comercios.js"></script>
     <script type="module" src="../js/busqueda.js"></script>
-    <script src="../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -1,0 +1,72 @@
+[
+  {
+    "nombre": "Wuitral Casa del Telar",
+    "descripcion": "Emprendimiento dedicado al telar mapuche y a la elaboración de prendas textiles.",
+    "ciudad": "Pucón",
+    "direccion": "Camino Pucón - Quelhue km 3.2",
+    "contacto": "+56 9 8966 5452",
+    "id": "1",
+    "estado": "aprobado",
+    "imagen": "../assets/imagenes/comercios/wuitral-casa-telar.jpg"
+  },
+  {
+    "nombre": "Feria Agrícola y Artesanal Kui Kui",
+    "descripcion": "Feria de emprendimientos locales con gastronomía, artesanía y productos tradicionales.",
+    "ciudad": "Pucón",
+    "direccion": "Camino Pucón - Quelhue km 3.2",
+    "contacto": "+56 9 4071 7290",
+    "id": "2",
+    "estado": "aprobado",
+    "imagen": "../assets/imagenes/comercios/feria-kui-kui.jpeg"
+  },
+  {
+    "nombre": "Petiscos Araucanos",
+    "descripcion": "Emprendimiento artesanal dedicado a la elaboración de productos agroalimentarios.",
+    "ciudad": "Curacautín",
+    "direccion": "Pasaje Angelo Sodano 170",
+    "contacto": "+56 9 9446 2662 - petiscosaraucanos@gmail.com",
+    "id": "3",
+    "estado": "aprobado",
+    "imagen": "../assets/imagenes/comercios/petiscos-araucanos.jpg"
+  },
+  {
+    "nombre": "La Esfera - Vórtice Chile",
+    "descripcion": "Espacio gastronómico ubicado en un entorno natural de la Araucanía Andina.",
+    "ciudad": "Curacautín",
+    "direccion": "Ruta Internacional CH-181 km 69.5",
+    "contacto": "+56 9 8502 9509 - info@vorticechile.com",
+    "id": "4",
+    "estado": "aprobado",
+    "imagen": "../assets/imagenes/comercios/la-esfera-vortice.jpg"
+  },
+  {
+    "nombre": "El Fogón de Cherquén",
+    "descripcion": "Emprendimiento local dedicado a productos agroalimentarios y preparaciones tradicionales.",
+    "ciudad": "Melipeuco",
+    "direccion": "Sector Cherquén s/n",
+    "contacto": "+56 9 9015 7875",
+    "id": "5",
+    "estado": "aprobado",
+    "imagen": "../assets/imagenes/comercios/el-fogon-de-cherquen.jpg"
+  },
+  {
+    "nombre": "Centro Cultural Wenteche Mapu",
+    "descripcion": "Espacio cultural mapuche que reúne artesanía, tejidos y productos tradicionales.",
+    "ciudad": "Villarrica",
+    "direccion": "Aviador Acevedo esquina Av. Pedro de Valdivia",
+    "contacto": "Contacto pendiente de confirmación",
+    "id": "6",
+    "estado": "aprobado",
+    "imagen": "../assets/imagenes/comercios/wenteche-mapu.webp"
+  },
+  {
+    "nombre": "Feria Campesina Huerto La Esperanza",
+    "descripcion": "Feria campesina con productores locales, alimentos frescos y preparaciones tradicionales.",
+    "ciudad": "Villarrica",
+    "direccion": "General Körner 564",
+    "contacto": "Sin contacto público verificado",
+    "id": "7",
+    "estado": "aprobado",
+    "imagen": "../assets/imagenes/comercios/huerto-la-esperanza.avif"
+  }
+]
