@@ -1,5 +1,4 @@
 import { normalizarTexto } from "./rutas-utils.js";
-
 const recomendaciones = [
     {
         titulo: "Temuco → Lican Ray",
@@ -56,33 +55,25 @@ const recomendaciones = [
         terminos: "ingresa registra emprendimiento comercio local"
     }
 ];
-
 const buscador = document.querySelector("header search input[type='search']");
 const botonBuscar = document.querySelector("header .btn-buscar");
 const anuncioBusqueda = document.querySelector("#anuncios");
 const contenedorBuscador = buscador?.closest("search") ?? null;
-const elementosFiltrables = () => Array.from(document.querySelectorAll(
-    "main .card, main .emprendimiento, main .ec-destino, main .ec-propuesta"
-));
-
+const elementosFiltrables = () => Array.from(document.querySelectorAll("main .card, main .emprendimiento, main .ec-destino, main .ec-propuesta"));
 const panelSugerencias = document.createElement("div");
 const tituloSugerencias = document.createElement("p");
 const listaSugerencias = document.createElement("div");
 let sugerenciasActuales = [];
 let indiceSeleccionado = -1;
-
 if (buscador && contenedorBuscador) {
     panelSugerencias.className = "busqueda-sugerencias";
     panelSugerencias.hidden = true;
     panelSugerencias.setAttribute("aria-label", "Recomendaciones de búsqueda");
-
     tituloSugerencias.className = "busqueda-sugerencias__titulo";
     tituloSugerencias.textContent = "Recomendaciones";
-
     listaSugerencias.className = "busqueda-sugerencias__lista";
     listaSugerencias.id = "sugerencias-busqueda";
     listaSugerencias.setAttribute("role", "listbox");
-
     panelSugerencias.append(tituloSugerencias, listaSugerencias);
     contenedorBuscador.appendChild(panelSugerencias);
     buscador.setAttribute("aria-autocomplete", "list");
@@ -90,100 +81,87 @@ if (buscador && contenedorBuscador) {
     buscador.setAttribute("aria-expanded", "false");
     buscador.setAttribute("autocomplete", "off");
 }
-
 function normalizarBusqueda(texto) {
     return normalizarTexto(texto).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
-
 function coincideBusqueda(texto, consulta) {
     const terminos = normalizarBusqueda(consulta).split(/\s+/).filter(Boolean);
-    if (terminos.length === 0) return true;
-
+    if (terminos.length === 0)
+        return true;
     const textoNormalizado = normalizarBusqueda(texto);
     return terminos.every(termino => textoNormalizado.includes(termino));
 }
-
 function obtenerCoincidenciasLocales(consulta) {
-    if (!consulta.trim()) return [];
-
+    if (!consulta.trim())
+        return [];
     return elementosFiltrables()
         .filter(elemento => coincideBusqueda(elemento.textContent ?? "", consulta))
         .slice(0, 3)
         .map((elemento, indice) => {
-            const texto = (elemento.textContent ?? "").replace(/\s+/g, " ").trim();
-            const encabezado = elemento.querySelector("h1, h2, h3, .emprendimiento__nombre")?.textContent?.trim();
-            const titulo = encabezado || texto.slice(0, 80) || "Resultado en esta página";
-
-            if (!elemento.id) {
-                const slug = normalizarBusqueda(titulo).replace(/\s+/g, "-").slice(0, 32);
-                let id = `resultado-busqueda-${slug || indice + 1}`;
-                let sufijo = 2;
-                while (document.getElementById(id)) {
-                    id = `resultado-busqueda-${slug || indice + 1}-${sufijo}`;
-                    sufijo += 1;
-                }
-                elemento.id = id;
+        const texto = (elemento.textContent ?? "").replace(/\s+/g, " ").trim();
+        const encabezado = elemento.querySelector("h1, h2, h3, .emprendimiento__nombre")?.textContent?.trim();
+        const titulo = encabezado || texto.slice(0, 80) || "Resultado en esta página";
+        if (!elemento.id) {
+            const slug = normalizarBusqueda(titulo).replace(/\s+/g, "-").slice(0, 32);
+            let id = `resultado-busqueda-${slug || indice + 1}`;
+            let sufijo = 2;
+            while (document.getElementById(id)) {
+                id = `resultado-busqueda-${slug || indice + 1}-${sufijo}`;
+                sufijo += 1;
             }
-
-            return {
-                titulo,
-                detalle: texto === titulo ? "Resultado en esta página" : texto.replace(titulo, "").trim().slice(0, 100),
-                href: `#${encodeURIComponent(elemento.id)}`,
-                terminos: texto
-            };
-        });
+            elemento.id = id;
+        }
+        return {
+            titulo,
+            detalle: texto === titulo ? "Resultado en esta página" : texto.replace(titulo, "").trim().slice(0, 100),
+            href: `#${encodeURIComponent(elemento.id)}`,
+            terminos: texto
+        };
+    });
 }
-
 function obtenerSugerencias(consulta) {
     const encontradas = consulta.trim()
-        ? recomendaciones.filter(sugerencia =>
-            coincideBusqueda(`${sugerencia.titulo} ${sugerencia.detalle} ${sugerencia.terminos}`, consulta)
-        )
+        ? recomendaciones.filter(sugerencia => coincideBusqueda(`${sugerencia.titulo} ${sugerencia.detalle} ${sugerencia.terminos}`, consulta))
         : recomendaciones.slice(0, 5);
     const locales = obtenerCoincidenciasLocales(consulta);
     const unicas = new Map();
-
     [...encontradas, ...locales].forEach(sugerencia => {
         const clave = `${sugerencia.titulo}|${sugerencia.href}`;
-        if (!unicas.has(clave)) unicas.set(clave, sugerencia);
+        if (!unicas.has(clave))
+            unicas.set(clave, sugerencia);
     });
-
     return Array.from(unicas.values()).slice(0, 6);
 }
-
 function rutaDelSitio(href) {
-    if (href.startsWith("#")) return href;
+    if (href.startsWith("#"))
+        return href;
     const prefijo = window.location.pathname.includes("/paginas/") ? "../" : "";
     return `${prefijo}${href}`;
 }
-
 function cerrarSugerencias() {
     panelSugerencias.hidden = true;
     indiceSeleccionado = -1;
     buscador?.setAttribute("aria-expanded", "false");
     buscador?.removeAttribute("aria-activedescendant");
 }
-
 function navegarASugerencia(sugerencia) {
-    if (buscador) buscador.value = sugerencia.titulo;
+    if (buscador)
+        buscador.value = sugerencia.titulo;
     window.location.assign(rutaDelSitio(sugerencia.href));
 }
-
 function actualizarSeleccion(indice) {
     const opciones = Array.from(listaSugerencias.querySelectorAll("[role='option']"));
-    if (opciones.length === 0) return;
-
+    if (opciones.length === 0)
+        return;
     indiceSeleccionado = (indice % opciones.length + opciones.length) % opciones.length;
     opciones.forEach((opcion, posicion) => {
         const seleccionada = posicion === indiceSeleccionado;
         opcion.setAttribute("aria-selected", String(seleccionada));
         opcion.classList.toggle("is-active", seleccionada);
     });
-
     buscador?.setAttribute("aria-activedescendant", opciones[indiceSeleccionado].id);
     opciones[indiceSeleccionado].scrollIntoView({ block: "nearest" });
 }
-
 function mostrarSugerencias(consulta) {
     sugerenciasActuales = obtenerSugerencias(consulta);
     indiceSeleccionado = -1;
@@ -192,13 +170,13 @@ function mostrarSugerencias(consulta) {
     tituloSugerencias.textContent = consulta.trim()
         ? "Coincidencias sugeridas"
         : "Recomendaciones";
-
     if (sugerenciasActuales.length === 0) {
         const vacio = document.createElement("p");
         vacio.className = "busqueda-sugerencias__vacio";
         vacio.textContent = "No encontramos sugerencias. Prueba con un destino o comercio.";
         listaSugerencias.appendChild(vacio);
-    } else {
+    }
+    else {
         sugerenciasActuales.forEach((sugerencia, indice) => {
             const opcion = document.createElement("button");
             opcion.type = "button";
@@ -206,7 +184,6 @@ function mostrarSugerencias(consulta) {
             opcion.className = "busqueda-sugerencia";
             opcion.setAttribute("role", "option");
             opcion.setAttribute("aria-selected", "false");
-
             const titulo = document.createElement("span");
             titulo.className = "busqueda-sugerencia__nombre";
             titulo.textContent = sugerencia.titulo;
@@ -218,46 +195,41 @@ function mostrarSugerencias(consulta) {
             listaSugerencias.appendChild(opcion);
         });
     }
-
     panelSugerencias.hidden = false;
     buscador?.setAttribute("aria-expanded", "true");
 }
-
 function filtrarContenido() {
-    if (!buscador) return 0;
-
+    if (!buscador)
+        return 0;
     const consulta = buscador.value.trim();
     const elementos = elementosFiltrables();
     let cantidadVisible = 0;
-
     elementos.forEach(elemento => {
         const coincide = coincideBusqueda(elemento.textContent ?? "", consulta);
         elemento.hidden = !coincide;
         elemento.style.display = coincide ? "" : "none";
-        if (coincide) cantidadVisible += 1;
+        if (coincide)
+            cantidadVisible += 1;
     });
-
     return cantidadVisible;
 }
-
 function anunciarResultados() {
-    if (!anuncioBusqueda || !buscador) return;
+    if (!anuncioBusqueda || !buscador)
+        return;
     const cantidad = filtrarContenido();
     anuncioBusqueda.textContent = buscador.value.trim() === ""
         ? "Se muestran todos los resultados de esta página."
         : `${cantidad} resultado(s) en esta página.`;
 }
-
 function ejecutarBusqueda() {
-    if (!buscador) return;
+    if (!buscador)
+        return;
     const consulta = buscador.value.trim();
-
     if (!consulta) {
         mostrarSugerencias("");
         buscador.focus();
         return;
     }
-
     const sugerencias = obtenerSugerencias(consulta);
     if (sugerencias.length > 0) {
         const seleccion = indiceSeleccionado >= 0
@@ -266,11 +238,9 @@ function ejecutarBusqueda() {
         navegarASugerencia(seleccion);
         return;
     }
-
     anunciarResultados();
     cerrarSugerencias();
 }
-
 if (buscador && contenedorBuscador) {
     buscador.addEventListener("focus", () => mostrarSugerencias(buscador.value));
     buscador.addEventListener("input", () => {
@@ -281,31 +251,34 @@ if (buscador && contenedorBuscador) {
     buscador.addEventListener("keydown", evento => {
         if (evento.key === "ArrowDown" || evento.key === "ArrowUp") {
             evento.preventDefault();
-            if (panelSugerencias.hidden) mostrarSugerencias(buscador.value);
+            if (panelSugerencias.hidden)
+                mostrarSugerencias(buscador.value);
             const siguienteIndice = indiceSeleccionado === -1
                 ? (evento.key === "ArrowDown" ? 0 : sugerenciasActuales.length - 1)
                 : indiceSeleccionado + (evento.key === "ArrowDown" ? 1 : -1);
             actualizarSeleccion(siguienteIndice);
-        } else if (evento.key === "Enter") {
+        }
+        else if (evento.key === "Enter") {
             evento.preventDefault();
             ejecutarBusqueda();
-        } else if (evento.key === "Escape") {
+        }
+        else if (evento.key === "Escape") {
             cerrarSugerencias();
         }
     });
     botonBuscar?.addEventListener("click", ejecutarBusqueda);
-
     document.addEventListener("pointerdown", evento => {
         if (evento.target instanceof Node && !contenedorBuscador.contains(evento.target)) {
             cerrarSugerencias();
         }
     });
-
     const contenidoPrincipal = document.querySelector("main");
     if (contenidoPrincipal) {
         const observador = new MutationObserver(() => {
-            if (buscador.value.trim()) filtrarContenido();
-            if (!panelSugerencias.hidden) mostrarSugerencias(buscador.value);
+            if (buscador.value.trim())
+                filtrarContenido();
+            if (!panelSugerencias.hidden)
+                mostrarSugerencias(buscador.value);
         });
         observador.observe(contenidoPrincipal, { childList: true, subtree: true });
     }

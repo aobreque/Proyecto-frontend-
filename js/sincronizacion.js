@@ -5,8 +5,17 @@ function esComercio(dato) {
     if (typeof dato !== "object" || dato === null)
         return false;
     const comercio = dato;
-    return ["id", "nombre", "descripcion", "ciudad", "direccion", "contacto"]
-        .every((campo) => typeof comercio[campo] === "string");
+    const camposValidos = [
+        "id",
+        "nombre",
+        "descripcion",
+        "ciudad",
+        "direccion",
+        "contacto"
+    ].every((campo) => typeof comercio[campo] === "string");
+    const imagenValida = comercio.imagen === undefined ||
+        typeof comercio.imagen === "string";
+    return camposValidos && imagenValida;
 }
 export async function sincronizarPendientes() {
     if (sincronizacionEnCurso || !navigator.onLine)

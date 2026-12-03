@@ -41,6 +41,46 @@ export const propuestas = [
         "fuente": "https://chile.travel/destinos/villarrica-y-pucon/"
     },
     {
+        id: "lican-ray-guiada-vehicular",
+        destino: "lican-ray",
+        nombre: "Lican Ray y lago Calafquén: Con guía y traslado vehicular",
+        localidad: "Lican Ray",
+        modalidad: "guiada",
+        transporte: "vehicular",
+        descripcion: "Una propuesta para conocer las playas de Lican Ray y el entorno del lago Calafquén.",
+        fuente: "https://chile.travel/atractivos/lican-ray/"
+    },
+    {
+        id: "lican-ray-guiada-pie",
+        destino: "lican-ray",
+        nombre: "Lican Ray y lago Calafquén: Con guía, a pie",
+        localidad: "Lican Ray",
+        modalidad: "guiada",
+        transporte: "pie",
+        descripcion: "Una propuesta para recorrer las playas y el entorno de Lican Ray caminando.",
+        fuente: "https://chile.travel/atractivos/lican-ray/"
+    },
+    {
+        id: "lican-ray-autoguiada-vehicular",
+        destino: "lican-ray",
+        nombre: "Lican Ray y lago Calafquén: En vehículo, por tu cuenta",
+        localidad: "Lican Ray",
+        modalidad: "autoguiada",
+        transporte: "vehicular",
+        descripcion: "Una propuesta para explorar Lican Ray y sus alrededores por cuenta propia.",
+        fuente: "https://chile.travel/atractivos/lican-ray/"
+    },
+    {
+        id: "lican-ray-autoguiada-pie",
+        destino: "lican-ray",
+        nombre: "Lican Ray y lago Calafquén: A pie, a tu ritmo",
+        localidad: "Lican Ray",
+        modalidad: "autoguiada",
+        transporte: "pie",
+        descripcion: "Una propuesta para descubrir caminando las playas y el entorno del lago Calafquén.",
+        fuente: "https://chile.travel/atractivos/lican-ray/"
+    },
+    {
         "id": "pucon-guiada-vehicular",
         "destino": "pucon",
         "nombre": "Pucón y el lago Villarrica: Con guía y traslado vehicular",

@@ -16,7 +16,8 @@ const imagenesDestinos: Record<string, string> = {
     conguillio: "../assets/imagenes/fondo conguillio.jpg",
     malalcahuello: "../assets/imagenes/fondo malalcahuello.jpg",
     nahuelbuta: "../assets/imagenes/fondo nahuelbuta.jpg",
-    budi: "../assets/imagenes/fondo lago budi.jpg"
+    budi: "../assets/imagenes/fondo lago budi.jpg",
+    "lican-ray": "../assets/imagenes/turismo/lican-ray.jpg"
 };
 
 // Tipo utilizado para las ubicaciones geográficas.
@@ -57,6 +58,11 @@ const ubicacionesDestinos: Record<string, UbicacionDestino> = {
         nombre: "Lago Budi",
         latitud: -38.86,
         longitud: -73.2
+    },
+        "lican-ray": {
+        nombre: "Lican Ray",
+        latitud: -39.493,
+        longitud: -72.159
     }
 };
 
@@ -67,7 +73,8 @@ const enlacesDestinos: Record<string, string> = {
     conguillio: "turismo.html#titulo-conguillio",
     malalcahuello: "turismo.html#titulo-malalcahuello",
     nahuelbuta: "turismo.html#titulo-nahuelbuta",
-    budi: "turismo.html#titulo-budi"
+    budi: "turismo.html#titulo-budi",
+    "lican-ray": "turismo.html#titulo-lican-ray"
 };
 
 export interface FiltrosRuta {
@@ -216,7 +223,9 @@ if (
         if (!rutas.length) {
             lista.append(
                 parrafo(
-                    "No hay propuestas para esa combinación. Prueba otro destino, modalidad o medio de desplazamiento. No se ha realizado ninguna reserva."
+                    soloFavoritos?.checked
+                        ? "No tienes propuestas favoritas que coincidan con los filtros."
+                        : "No hay propuestas para esa combinación. Prueba otro destino, modalidad o medio de desplazamiento. No se ha realizado ninguna reserva."
                 )
             );
 
@@ -338,7 +347,11 @@ if (
             ?? propuestas.find(ruta => ruta.destino === destino.value)?.localidad
             ?? "";
 
-        filtrarRutasPublicadas(origen.value, localidad);
+        filtrarRutasPublicadas(
+            origen.value,
+            localidad,
+            soloFavoritos?.checked ?? false
+        );
 
         panelPreferencias.hidden = false;
         panelPropuestas.hidden = false;
@@ -354,8 +367,12 @@ if (
     const parametros = new URLSearchParams(window.location.search);
     const parametroOrigen = parametros.get("origen");
     const parametroDestino = parametros.get("destino");
-    const origenPrecargado = parametroOrigen !== null &&
-        Array.from(origen.options).some(opcion => opcion.value === parametroOrigen);
+    const origenPrecargado =
+        parametroOrigen !== null &&
+        origen instanceof HTMLSelectElement &&
+        Array.from(origen.options).some(
+            opcion => opcion.value === parametroOrigen
+        );
 
     if (origenPrecargado && parametroOrigen) {
         origen.value = parametroOrigen;
@@ -373,8 +390,22 @@ if (
     panelPropuestas.hidden = true;
     panelPublicadas.hidden = true;
     panelMapa.hidden = true;
+     window.addEventListener("favoritos-actualizados", () => {
+        if (soloFavoritos?.checked && !panelPropuestas.hidden) {
+            const resultados = filtrarPropuestas(propuestas, {
+                destino: destino.value,
+                modalidad: modalidad.value,
+                transporte: transporte.value
+            }).filter(ruta =>
+                esFavorito("propuesta", ruta.id)
+            );
 
+            renderizar(resultados);
 
+            mensaje.textContent =
+                `${resultados.length} propuestas favoritas coinciden con los filtros actuales.`;
+        }
+    });
     soloFavoritos?.addEventListener("change", () => {
         if (form.reportValidity()) {
             buscar();
