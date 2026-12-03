@@ -7,7 +7,7 @@
     <meta name="description" content="Descubre rutas, destinos turísticos y comercios locales de La Araucanía con EcoRuta.">
     <title>EcoRuta</title>
         <!-- Bootstrap 5.3.8 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/bootstrap-adapt.css">
 </head>
@@ -24,9 +24,9 @@
     <header class="ecoruta-header">
         <div class="logo">
             <img
-                src="assets/imagenes/bus.v2.png"
+                src="assets/imagenes/logo_ecoruta.png"
                 alt=""
-                class="bus"
+                class="logo-imagen"
             >
             <span>EcoRuta</span>
         </div>
@@ -35,8 +35,8 @@
             <input
                 type="search"
                 id="buscar"
-                placeholder="Buscar ruta o destino..."
-                aria-label="Buscar ruta o destino"
+                placeholder="Busca rutas, destinos o comercios..."
+                aria-label="Buscar rutas, destinos o comercios"
             >
 
             <button
@@ -85,6 +85,9 @@
                     <a href="#inicio" aria-current="page">Inicio</a>
                 </li>
                 <li>
+                    <a href="#servicios">Servicios</a>
+                </li>
+                <li>
                     <a href="paginas/turismo.html">Turismo</a>
                 </li>
                 <li>
@@ -92,6 +95,12 @@
                 </li>
                 <li>
                     <a href="paginas/comercios-locales.html">Comercios locales</a>
+                </li>
+                <li>
+                    <a href="paginas/emprendedores.html">Ingresa tu emprendimiento</a>
+                </li>
+                <li>
+                    <a href="#quienes-somos">Quiénes somos</a>
                 </li>
                 <li>
                     <a href="#contacto">Contacto</a>
@@ -114,24 +123,26 @@
                 <!-- IMÁGENES -->
                 <div class="carrusel__viewport">
                     <div class="carrusel__track">
+    <img
+        src="assets/imagenes/carrusel/carrusel-1.webp"
+        alt="Vista panorámica de un volcán, lago y araucarias">
 
-                        <img
-                            src="assets/imagenes/carrusel/img1.webp"
-                            alt="Destino turístico de la Araucanía">
+    <img
+        src="assets/imagenes/carrusel/carrusel-2.png"
+        alt="Volcán nevado y lago entre araucarias">
 
-                        <img
-                            src="assets/imagenes/carrusel/img2.webp"
-                            alt="Emprendimiento local de la región">
+    <img
+        src="assets/imagenes/carrusel/carrusel-3.png"
+        alt="Embarcaciones en el lago con un volcán al fondo">
 
-                        <img
-                            src="assets/imagenes/carrusel/img3.webp"
-                            alt="Emprendimiento de la Araucanía">
+    <img
+        src="assets/imagenes/carrusel/carrusel-4.png"
+        alt="Araucarias frente a un volcán nevado">
 
-                        <img
-                            src="assets/imagenes/carrusel/img4.webp"
-                            alt="Paisaje natural de la región">
-
-                    </div>
+    <img
+        src="assets/imagenes/carrusel/carrusel-5.png"
+        alt="Paisaje otoñal con araucarias, lago y volcán">
+</div>
                 </div>
 
                 <!-- TEXTO SUPERPUESTO A LA IMAGEN -->
@@ -279,7 +290,6 @@
     <script type="module" src="js/main.js"></script>
     <script type="module" src="js/carrusel.js"></script>
     <script type="module" src="js/busqueda.js"></script>
-    
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

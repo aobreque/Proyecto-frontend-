@@ -1,4 +1,5 @@
 import { API_COMERCIOS_BASE_URL, obtener } from "./api.js";
+import { guardarRegistros, obtenerRegistros } from "./almacenamiento.js";
 import { crearBotonFavorito } from "./favoritos.js";
 const listaComercios = document.querySelector("#lista-comercios");
 function mostrarEstado(texto, tipo) {
@@ -29,7 +30,7 @@ function esComercio(dato) {
 function crearTarjeta(comercio) {
     const articulo = document.createElement("article");
     articulo.className = "emprendimiento card h-100";
-    // Las fotografías se cargan desde la información del emprendimiento.
+    // El formulario no solicita fotografías: no atribuir imágenes ajenas a un negocio.
     const imagen = document.createElement("div");
     imagen.className = "comercio-sin-foto card-img-top";
     if (comercio.imagen && comercio.imagen.trim() !== "") {
@@ -95,11 +96,17 @@ function crearEnlaceContacto(contacto) {
 async function cargarComercios() {
     if (!listaComercios)
         return;
-    mostrarEstado("Cargando comercios...", "info");
+    mostrarEstado("Cargando información", "info");
     try {
         const datos = await obtener(API_COMERCIOS_BASE_URL);
         if (!Array.isArray(datos) || !datos.every(esComercio)) {
             throw new Error("La respuesta no contiene una lista válida de comercios.");
+        }
+        try {
+            await guardarRegistros("comercios", datos);
+        }
+        catch (errorAlmacenamiento) {
+            console.warn("No se pudieron guardar los comercios localmente.", errorAlmacenamiento);
         }
         if (datos.length === 0) {
             mostrarEstado("Todavía no hay comercios registrados.", "secondary");
@@ -108,8 +115,23 @@ async function cargarComercios() {
         listaComercios.replaceChildren(...datos.map(crearTarjeta));
     }
     catch (error) {
-        const detalle = error instanceof Error ? error.message : "Error inesperado.";
-        mostrarEstado(`No se pudieron cargar los comercios. ${detalle}`, "danger");
+        console.warn("No está disponible el servicio de comercios. Intentando recuperar datos locales.", error);
+        try {
+            const comerciosLocales = await obtenerRegistros("comercios");
+            if (comerciosLocales.length > 0 && comerciosLocales.every(esComercio)) {
+                const aviso = document.createElement("p");
+                aviso.className = "col-12 alert alert-warning mb-0";
+                aviso.textContent = "Mostrando comercios guardados localmente porque el servicio principal no está disponible.";
+                aviso.setAttribute("role", "status");
+                listaComercios.replaceChildren(aviso, ...comerciosLocales.map(crearTarjeta));
+                return;
+            }
+            mostrarEstado("No es posible conseguir esos datos. No hay comercios disponibles en el servidor ni guardados localmente.", "danger");
+        }
+        catch (errorLocal) {
+            const detalle = errorLocal instanceof Error ? errorLocal.message : "Error inesperado.";
+            mostrarEstado(`No es posible conseguir esos datos. No se pudieron recuperar los comercios locales. ${detalle}`, "danger");
+        }
     }
 }
 void cargarComercios();

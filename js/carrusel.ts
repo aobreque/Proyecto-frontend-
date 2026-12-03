@@ -1,4 +1,4 @@
-// Carrusel manual de la portada: no cambia de imagen automáticamente.
+// Avanza cada tres segundos y conserva flechas, indicadores y teclado.
 const carrusel = document.querySelector<HTMLElement>("#inicio .carrusel");
 const pista = carrusel?.querySelector<HTMLElement>(".carrusel__track");
 const contenedorPuntos = document.querySelector<HTMLElement>("#puntos");
@@ -9,60 +9,50 @@ const anunciosCarrusel = document.querySelector<HTMLElement>("#anuncios");
 if (carrusel && pista && contenedorPuntos && botonAnterior && botonSiguiente) {
     const pistaCarrusel = pista;
     const imagenes = Array.from(pistaCarrusel.querySelectorAll<HTMLImageElement>("img"));
+    const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let indiceActual = 0;
+    let temporizador: number | undefined;
+    contenedorPuntos.replaceChildren();
 
-    if (imagenes.length > 0) {
-        let indiceActual = 0;
-
-        imagenes.forEach((imagen, indice) => {
-            const punto = document.createElement("button");
-            punto.type = "button";
-            punto.classList.add("carrusel__punto");
-            punto.setAttribute(
-                "aria-label",
-                `Mostrar imagen ${indice + 1} de ${imagenes.length}`
-            );
-            punto.addEventListener("click", () => mostrarImagen(indice));
-            contenedorPuntos.appendChild(punto);
+    function mostrarImagen(indice: number, anunciar = false): void {
+        if (!imagenes.length) return;
+        indiceActual = (indice + imagenes.length) % imagenes.length;
+        pistaCarrusel.style.transform = `translateX(-${indiceActual * 100}%)`;
+        Array.from(contenedorPuntos!.querySelectorAll<HTMLButtonElement>("button")).forEach((punto, i) => {
+            if (i === indiceActual) punto.setAttribute("aria-current", "true");
+            else punto.removeAttribute("aria-current");
         });
-
-        const indicadores = Array.from(
-            contenedorPuntos.querySelectorAll<HTMLButtonElement>(".carrusel__punto")
-        );
-
-        function mostrarImagen(indice: number): void {
-            indiceActual = (indice + imagenes.length) % imagenes.length;
-            pistaCarrusel.style.transform = `translateX(-${indiceActual * 100}%)`;
-
-            indicadores.forEach((indicador, posicion) => {
-                if (posicion === indiceActual) {
-                    indicador.setAttribute("aria-current", "true");
-                } else {
-                    indicador.removeAttribute("aria-current");
-                }
-            });
-
-            if (anunciosCarrusel) {
-                const descripcion = imagenes[indiceActual].alt;
-                anunciosCarrusel.textContent =
-                    `Imagen ${indiceActual + 1} de ${imagenes.length}. ` +
-                    (descripcion || "Sin descripción disponible.");
-            }
-        }
-
-        botonAnterior.addEventListener("click", () => mostrarImagen(indiceActual - 1));
-        botonSiguiente.addEventListener("click", () => mostrarImagen(indiceActual + 1));
-
-        // Las flechas del teclado funcionan cuando el foco está dentro del carrusel.
-        carrusel.addEventListener("keydown", (evento: KeyboardEvent) => {
-            if (evento.key === "ArrowLeft") {
-                evento.preventDefault();
-                mostrarImagen(indiceActual - 1);
-            } else if (evento.key === "ArrowRight") {
-                evento.preventDefault();
-                mostrarImagen(indiceActual + 1);
-            }
-        });
-
-        mostrarImagen(0);
+        if (anunciar && anunciosCarrusel) anunciosCarrusel.textContent = `Imagen ${indiceActual + 1} de ${imagenes.length}. ${imagenes[indiceActual].alt}`;
     }
+    function iniciarAutomatico(): void {
+        if (temporizador !== undefined) window.clearInterval(temporizador);
+        temporizador = undefined;
+        if (imagenes.length < 2 || document.hidden || movimientoReducido.matches || document.documentElement.classList.contains("reducir-movimiento")) return;
+        temporizador = window.setInterval(() => mostrarImagen(indiceActual + 1), 3000);
+    }
+    function seleccionar(indice: number): void {
+        mostrarImagen(indice, true);
+        iniciarAutomatico();
+    }
+    imagenes.forEach((imagen, indice) => {
+        const punto = document.createElement("button");
+        punto.type = "button";
+        punto.className = "carrusel__punto";
+        punto.setAttribute("aria-label", `Mostrar imagen ${indice + 1} de ${imagenes.length}`);
+        punto.addEventListener("click", () => seleccionar(indice));
+        contenedorPuntos.appendChild(punto);
+    });
+    botonAnterior.addEventListener("click", () => seleccionar(indiceActual - 1));
+    botonSiguiente.addEventListener("click", () => seleccionar(indiceActual + 1));
+    carrusel.addEventListener("keydown", (evento: KeyboardEvent) => {
+        if (evento.key === "ArrowLeft" || evento.key === "ArrowRight") {
+            evento.preventDefault();
+            seleccionar(indiceActual + (evento.key === "ArrowRight" ? 1 : -1));
+        }
+    });
+    document.addEventListener("visibilitychange", iniciarAutomatico);
+    movimientoReducido.addEventListener("change", iniciarAutomatico);
+    new MutationObserver(iniciarAutomatico).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    mostrarImagen(0);
+    iniciarAutomatico();
 }

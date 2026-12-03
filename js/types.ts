@@ -9,7 +9,6 @@ export interface Ruta {
     itinerario: string;
 }
 
-
 export interface Comercio {
     id: string;
     nombre: string;
@@ -18,5 +17,9 @@ export interface Comercio {
     direccion: string;
     contacto: string;
     imagen?: string;
+    clientId?: string;
 }
 
+export interface ComercioPendiente extends Comercio {
+    clientId: string;
+}

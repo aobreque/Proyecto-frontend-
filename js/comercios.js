@@ -1,4 +1,5 @@
 import { API_COMERCIOS_BASE_URL, enviar } from "./api.js";
+import { guardarComercioPendiente } from "./almacenamiento.js";
 const formulario = document.querySelector("#form-comercio");
 const mensajeFormulario = document.querySelector("#mensaje-formulario");
 const botonRegistrar = document.querySelector("#btn-registrar");
@@ -10,8 +11,19 @@ function esComercio(dato) {
     if (typeof dato !== "object" || dato === null)
         return false;
     const comercio = dato;
-    return ["id", "nombre", "descripcion", "ciudad", "direccion", "contacto"]
-        .every((campo) => typeof comercio[campo] === "string");
+    return (["id", "nombre", "descripcion", "ciudad", "direccion", "contacto"]
+        .every((campo) => typeof comercio[campo] === "string") &&
+        (comercio.imagen === undefined || typeof comercio.imagen === "string"));
+}
+function generarClientId() {
+    return crypto.randomUUID();
+}
+async function guardarComercioOffline(datosComercio, clientId) {
+    await guardarComercioPendiente({
+        id: `local-${clientId}`,
+        ...datosComercio,
+        clientId
+    });
 }
 function obtenerMensajeError(campo) {
     const valor = campo.value.trim();
@@ -84,11 +96,21 @@ if (formulario && mensajeFormulario && botonRegistrar) {
             mensajeFormulario.textContent = "Guardando comercio...";
             mensajeFormulario.className = "";
             try {
-                const respuestaJson = await enviar(API_COMERCIOS_BASE_URL, datosComercio);
-                if (!esComercio(respuestaJson)) {
-                    throw new Error("La respuesta no contiene un comercio válido.");
+                const clientId = generarClientId();
+                try {
+                    const respuestaJson = await enviar(API_COMERCIOS_BASE_URL, {
+                        ...datosComercio,
+                        clientId
+                    });
+                    if (!esComercio(respuestaJson)) {
+                        throw new Error("La respuesta no contiene un comercio válido.");
+                    }
+                    mensajeFormulario.textContent = "¡Comercio registrado correctamente!";
                 }
-                mensajeFormulario.textContent = "¡Comercio registrado correctamente!";
+                catch (errorApi) {
+                    await guardarComercioOffline(datosComercio, clientId);
+                    mensajeFormulario.textContent = "¡Comercio guardado correctamente! Se sincronizará con el servidor cuando vuelva la conexión.";
+                }
                 mensajeFormulario.className = "exito";
                 formulario.reset();
                 campos.forEach(({ id, campo }) => {
