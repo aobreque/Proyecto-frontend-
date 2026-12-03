@@ -76,28 +76,54 @@ async function mostrarResumen() {
     console.log(`Registros nuevos: ${comercios.length}`);
 }
 
-async function reemplazarComercios() {
+function normalizarTexto(texto) {
+    return texto
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "")
+        .trim()
+        .toLocaleLowerCase("es");
+}
+
+async function sincronizarComercios() {
     const actuales = await consultarComercios();
+    const fechaRevision = new Date().toISOString();
 
-    // Eliminar registros existentes.
-    for (const comercio of actuales) {
-        const respuesta = await fetch(`${API_URL}/${comercio.id}`, {
-            method: "DELETE"
-        });
+    // Sincronizar por nombre y comuna, conservando todos los demás registros.
+    for (const comercio of comercios) {
+        const existente = actuales.find(actual =>
+            normalizarTexto(actual.nombre ?? "") === normalizarTexto(comercio.nombre) &&
+            normalizarTexto(actual.ciudad ?? "") === normalizarTexto(comercio.ciudad)
+        );
 
-        if (!respuesta.ok) {
-            throw new Error(`No se pudo eliminar el comercio ${comercio.id}`);
+        if (existente) {
+            if (existente.estado === undefined || existente.estado === null || existente.estado === "") {
+                const respuesta = await fetch(`${API_URL}/${existente.id}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ estado: "aprobado", fechaRevision })
+                });
+
+                if (!respuesta.ok) {
+                    throw new Error(`No se pudo publicar el comercio ${existente.nombre}`);
+                }
+
+                console.log(`Publicado registro legado: ${existente.nombre}`);
+            } else {
+                console.log(`Se conserva ${existente.nombre} (${existente.estado})`);
+            }
+
+            continue;
         }
 
-        console.log(`Eliminado: ${comercio.nombre} (ID ${comercio.id})`);
-    }
-
-    // Registrar los nuevos emprendimientos.
-    for (const comercio of comercios) {
         const respuesta = await fetch(API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(comercio)
+            body: JSON.stringify({
+                ...comercio,
+                estado: "aprobado",
+                fechaSolicitud: fechaRevision,
+                fechaRevision
+            })
         });
 
         if (!respuesta.ok) {
@@ -108,19 +134,19 @@ async function reemplazarComercios() {
         console.log(`Registrado: ${registrado.nombre} (ID ${registrado.id})`);
     }
 
-    console.log("\nReemplazo finalizado.");
-    console.log("Total de nuevos comercios:", (await consultarComercios()).length);
+    console.log("\nSincronización finalizada. No se eliminó ningún registro.");
+    console.log("Total de comercios:", (await consultarComercios()).length);
 }
 
 const confirmar = process.argv[2];
 
 try {
     if (confirmar === "--confirmar") {
-        await reemplazarComercios();
+        await sincronizarComercios();
     } else {
         await mostrarResumen();
         console.log("\nModo de prueba: no se modificó ningún registro.");
-        console.log("Para ejecutar el reemplazo utiliza --confirmar.");
+        console.log("Para ejecutar esta sincronización segura utiliza --confirmar.");
     }
 } catch (error) {
     console.error("\nError:", error.message);

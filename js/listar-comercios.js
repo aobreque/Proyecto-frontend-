@@ -98,7 +98,9 @@ function crearEnlaceContacto(contacto) {
     return enlace;
 }
 function esComercioPublicado(comercio) {
-    return comercio.estado === "aprobado" &&
+    // Los registros anteriores al flujo de moderación ya eran públicos.
+    // Solo se ocultan los nuevos pendientes, rechazados o locales sin sincronizar.
+    return (comercio.estado === undefined || comercio.estado === "aprobado") &&
         !comercio.id.startsWith("local-");
 }
 function mostrarComercios() {
