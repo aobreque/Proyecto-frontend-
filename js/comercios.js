@@ -18,6 +18,14 @@ function esComercio(dato) {
 function generarClientId() {
     return crypto.randomUUID();
 }
+function esErrorTemporalApi(error) {
+    if (!(error instanceof Error))
+        return false;
+    if (error.message.startsWith("No se pudo conectar con el servidor."))
+        return true;
+    const codigoHttp = Number(error.message.match(/HTTP (\d{3})/)?.[1]);
+    return codigoHttp === 408 || codigoHttp === 429 || codigoHttp >= 500;
+}
 async function guardarComercioOffline(datosComercio, clientId) {
     await guardarComercioPendiente({
         id: `local-${clientId}`,
@@ -134,6 +142,8 @@ if (formulario && mensajeFormulario && botonRegistrar) {
                         `“${datosComercio.nombre}” se registró correctamente. Gracias por sumarte a la comunidad EcoRuta.`;
                 }
                 catch (errorApi) {
+                    if (!esErrorTemporalApi(errorApi))
+                        throw errorApi;
                     await guardarComercioOffline(datosComercio, clientId);
                     tituloConfirmacion = "¡Tu emprendimiento quedó guardado!";
                     detalleConfirmacion =

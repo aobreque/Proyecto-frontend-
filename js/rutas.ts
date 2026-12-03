@@ -208,6 +208,27 @@ async function cargarRutas(): Promise<void> {
         cargandoPublicadas = false;
         mostrarRutas(aplicarFiltrosPublicados());
     } catch (error: unknown) {
+        const detalleServidor = error instanceof Error ? error.message : "Error inesperado al consultar el servidor.";
+        let detalleLocal = "";
+
+        try {
+            const datosLocales = await obtenerRegistros<unknown>("rutas");
+            if (datosLocales.length > 0 && datosLocales.every(esRuta)) {
+                rutasDisponibles = datosLocales;
+                llenarFiltros();
+                if (estadoDatos) estadoDatos.textContent = "El servicio principal no está disponible. Se muestran rutas guardadas localmente.";
+                cargandoPublicadas = false;
+                errorPublicadas = "";
+                mostrarRutas(aplicarFiltrosPublicados());
+                if (anunciosRuta) {
+                    anunciosRuta.textContent = "Estamos mostrando rutas guardadas localmente porque el servicio principal no está disponible.";
+                }
+                return;
+            }
+        } catch (errorLocal: unknown) {
+            detalleLocal = errorLocal instanceof Error ? errorLocal.message : "No se pudieron consultar las rutas guardadas localmente.";
+            console.warn("No se pudieron consultar las rutas guardadas localmente.", errorLocal);
+        }
 
         try {
             const respuestaRespaldo = await fetch(new URL("../datos/rutas-respaldo.json", import.meta.url));
@@ -229,7 +250,8 @@ async function cargarRutas(): Promise<void> {
                 anunciosRuta.textContent = "Estamos mostrando rutas de respaldo porque el servicio principal no está disponible.";
             }
         } catch (errorRespaldo: unknown) {
-            const detalle = errorRespaldo instanceof Error ? errorRespaldo.message : "Error inesperado.";
+            const detalleRespaldo = errorRespaldo instanceof Error ? errorRespaldo.message : "No se pudo cargar el respaldo local.";
+            const detalle = [detalleServidor, detalleLocal, detalleRespaldo].filter(Boolean).join(" ");
             cargandoPublicadas = false;
             errorPublicadas = `No es posible conseguir esos datos. No se pudieron cargar las rutas desde el servidor, el almacenamiento local ni el respaldo. ${detalle}`;
             mostrarEstado(errorPublicadas);

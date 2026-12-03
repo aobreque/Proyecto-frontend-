@@ -24,7 +24,14 @@ export async function guardarRegistros(almacen, registros) {
     return new Promise((resolve, reject) => {
         const transaccion = db.transaction(almacen, "readwrite");
         const objectStore = transaccion.objectStore(almacen);
-        registros.forEach((registro) => objectStore.put(registro));
+        const existentes = objectStore.getAll();
+        existentes.onsuccess = () => {
+            const comerciosPendientes = almacen === "comercios"
+                ? existentes.result.filter((registro) => typeof registro.id === "string" && registro.id.startsWith("local-"))
+                : [];
+            objectStore.clear();
+            [...comerciosPendientes, ...registros].forEach((registro) => objectStore.put(registro));
+        };
         transaccion.oncomplete = () => {
             db.close();
             resolve();
