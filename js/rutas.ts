@@ -4,6 +4,7 @@ import { API_RUTAS_BASE_URL, obtener } from "./api.js";
 import { duracionEnMinutos, formatearDuracion } from "./duracion.js";
 import { filtrarRutas } from "./rutas-utils.js";
 import {crearBotonFavorito, esFavorito} from "./favoritos.js";
+import { guardarRegistros } from "./almacenamiento.js";
 
 const listaRutas = document.querySelector<HTMLUListElement>("#lista-rutas-publicadas");
 const panelItinerario = document.querySelector<HTMLElement>("#panel-itinerario");
@@ -233,5 +234,17 @@ export function filtrarRutasPublicadas(
 cerrarItinerario?.addEventListener("click", () => {
     if (panelItinerario) panelItinerario.hidden = true;
 });
+window.addEventListener("favoritos-actualizados", () => {
+    if (
+        filtrosPublicados.soloFavoritos &&
+        !cargandoPublicadas &&
+        !errorPublicadas
+    ) {
+        mostrarRutas(aplicarFiltrosPublicados());
 
+        if (panelItinerario) {
+            panelItinerario.hidden = true;
+        }
+    }
+});
 void cargarRutas();
