@@ -215,7 +215,7 @@ if (formulario &&
         const localidad = destinosPublicados[destino.value]
             ?? propuestas.find(ruta => ruta.destino === destino.value)?.localidad
             ?? "";
-        filtrarRutasPublicadas(origen.value, localidad);
+        filtrarRutasPublicadas(origen.value, localidad, soloFavoritos?.checked ?? false);
         panelPreferencias.hidden = false;
         panelPropuestas.hidden = false;
         panelPublicadas.hidden = false;
