@@ -1,6 +1,8 @@
 import { API_RUTAS_BASE_URL, obtener } from "./api.js";
 import { duracionEnMinutos, formatearDuracion } from "./duracion.js";
 import { filtrarRutas } from "./rutas-utils.js";
+import { crearBotonFavorito } from "./favoritos.js";
+import { guardarRegistros, obtenerRegistros } from "./almacenamiento.js";
 const listaRutas = document.querySelector("#lista-rutas-publicadas");
 const panelItinerario = document.querySelector("#panel-itinerario");
 const detalleItinerario = document.querySelector("#detalle-itinerario");
@@ -31,6 +33,7 @@ function mostrarEstado(mensaje) {
     const elemento = document.createElement("li");
     elemento.className = "col-12 ecoruta-estado-rutas";
     elemento.textContent = mensaje;
+    elemento.setAttribute("role", mensaje.startsWith("No es posible") ? "alert" : "status");
     listaRutas.replaceChildren(elemento);
 }
 function agregarTexto(contenedor, etiqueta, texto) {
@@ -70,7 +73,7 @@ function mostrarRutas(rutas) {
     if (!listaRutas)
         return;
     if (rutas.length === 0) {
-        mostrarEstado("No encontramos rutas que coincidan con ese origen y destino.");
+        mostrarEstado("No se encontraba tal ruta. Prueba con otro origen o destino.");
         return;
     }
     const tarjetas = rutas.map((ruta) => {
@@ -92,7 +95,8 @@ function mostrarRutas(rutas) {
         botonDetalle.className = "btn btn-outline-success mt-auto align-self-start";
         botonDetalle.textContent = "Ver itinerario";
         botonDetalle.addEventListener("click", () => mostrarItinerario(ruta));
-        cuerpo.append(titulo, resumen, botonDetalle);
+        const botonFavorito = crearBotonFavorito("ruta", ruta.id);
+        cuerpo.append(titulo, resumen, botonDetalle, botonFavorito);
         contenido.appendChild(cuerpo);
         tarjeta.appendChild(contenido);
         return tarjeta;
@@ -102,21 +106,64 @@ function mostrarRutas(rutas) {
 async function cargarRutas() {
     if (!listaRutas)
         return;
-    mostrarEstado("Cargando rutas...");
+    mostrarEstado("Cargando información");
     try {
         const datos = await obtener(`${API_RUTAS_BASE_URL}/rutas`);
         if (!Array.isArray(datos) || !datos.every(esRuta)) {
             throw new Error("La respuesta no contiene una lista válida de rutas.");
         }
+        try {
+            await guardarRegistros("rutas", datos);
+        }
+        catch (errorAlmacenamiento) {
+            console.warn("No se pudieron guardar las rutas localmente.", errorAlmacenamiento);
+        }
         rutasDisponibles = datos;
         cargandoPublicadas = false;
+        errorPublicadas = "";
         mostrarRutas(filtrarRutas(rutasDisponibles, filtrosPublicados.origen, filtrosPublicados.destino));
     }
-    catch (error) {
-        const detalle = error instanceof Error ? error.message : "Error inesperado.";
-        cargandoPublicadas = false;
-        errorPublicadas = `No se pudieron cargar las rutas. ${detalle}`;
-        mostrarEstado(errorPublicadas);
+    catch (errorApi) {
+        console.warn("No está disponible el servicio de rutas. Intentando recuperar datos locales.", errorApi);
+        try {
+            const rutasLocales = await obtenerRegistros("rutas");
+            if (rutasLocales.length > 0 && rutasLocales.every(esRuta)) {
+                rutasDisponibles = rutasLocales;
+                cargandoPublicadas = false;
+                errorPublicadas = "";
+                mostrarRutas(filtrarRutas(rutasDisponibles, filtrosPublicados.origen, filtrosPublicados.destino));
+                if (anunciosRuta) {
+                    anunciosRuta.textContent = "Estamos mostrando rutas guardadas localmente porque el servicio principal no está disponible.";
+                }
+                return;
+            }
+        }
+        catch (errorLocal) {
+            console.warn("No se pudieron recuperar las rutas locales.", errorLocal);
+        }
+        try {
+            const respuestaRespaldo = await fetch(new URL("../datos/rutas-respaldo.json", import.meta.url));
+            if (!respuestaRespaldo.ok) {
+                throw new Error(`Error HTTP ${respuestaRespaldo.status} al cargar el respaldo.`);
+            }
+            const datosRespaldo = await respuestaRespaldo.json();
+            if (!Array.isArray(datosRespaldo) || !datosRespaldo.every(esRuta)) {
+                throw new Error("El respaldo local contiene datos inválidos.");
+            }
+            rutasDisponibles = datosRespaldo;
+            cargandoPublicadas = false;
+            errorPublicadas = "";
+            mostrarRutas(filtrarRutas(rutasDisponibles, filtrosPublicados.origen, filtrosPublicados.destino));
+            if (anunciosRuta) {
+                anunciosRuta.textContent = "Estamos mostrando rutas de respaldo porque el servicio principal no está disponible.";
+            }
+        }
+        catch (errorRespaldo) {
+            const detalle = errorRespaldo instanceof Error ? errorRespaldo.message : "Error inesperado.";
+            cargandoPublicadas = false;
+            errorPublicadas = `No es posible conseguir esos datos. No se pudieron cargar las rutas desde el servidor, el almacenamiento local ni el respaldo. ${detalle}`;
+            mostrarEstado(errorPublicadas);
+        }
     }
 }
 // Reutiliza el filtro de origen/destino de integración desde el formulario ampliado.
@@ -125,7 +172,7 @@ export function filtrarRutasPublicadas(origen, destino) {
     if (panelItinerario)
         panelItinerario.hidden = true;
     if (cargandoPublicadas)
-        mostrarEstado("Cargando rutas...");
+        mostrarEstado("Cargando información");
     else if (errorPublicadas)
         mostrarEstado(errorPublicadas);
     else
