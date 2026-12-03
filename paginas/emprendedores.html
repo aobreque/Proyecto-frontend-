@@ -132,11 +132,13 @@
     </button>
 
     <!-- Mensajes de validación -->
-    <p
+    <div
         id="mensaje-formulario"
         role="status"
         aria-live="polite"
-    ></p>
+        aria-atomic="true"
+        tabindex="-1"
+    ></div>
 
 </form>
 <noscript><p>El envío requiere JavaScript. Puedes completar los campos, pero el registro no se guardará mientras esté desactivado.</p></noscript>

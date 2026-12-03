@@ -74,6 +74,32 @@ function validarCampo(campo: CampoComercio): boolean {
     return error === "";
 }
 
+function mostrarConfirmacion(titulo: string, detalle: string): void {
+    if (!mensajeFormulario) return;
+
+    const icono = document.createElement("span");
+    icono.className = "mensaje-confirmacion__icono";
+    icono.setAttribute("aria-hidden", "true");
+    icono.textContent = "✓";
+
+    const contenido = document.createElement("div");
+    contenido.className = "mensaje-confirmacion__contenido";
+
+    const encabezado = document.createElement("strong");
+    encabezado.className = "mensaje-confirmacion__titulo";
+    encabezado.textContent = titulo;
+
+    const descripcion = document.createElement("p");
+    descripcion.className = "mensaje-confirmacion__detalle";
+    descripcion.textContent = detalle;
+
+    contenido.append(encabezado, descripcion);
+    mensajeFormulario.replaceChildren(icono, contenido);
+    mensajeFormulario.className = "exito";
+    mensajeFormulario.setAttribute("aria-busy", "false");
+    mensajeFormulario.focus();
+}
+
 if (formulario && mensajeFormulario && botonRegistrar) {
     const campos = idsCampos.map((id) => ({ id, campo: obtenerCampo(id) }));
     const camposValidos = campos.every((item) => item.campo !== null);
@@ -98,7 +124,7 @@ if (formulario && mensajeFormulario && botonRegistrar) {
             }
 
             if (primerCampoInvalido) {
-                mensajeFormulario.textContent = "Revisa los campos marcados antes de continuar.";
+                mensajeFormulario.textContent = "Revisa los campos marcados antes de enviar.";
                 mensajeFormulario.className = "error";
                 primerCampoInvalido.focus();
                 return;
@@ -114,8 +140,12 @@ if (formulario && mensajeFormulario && botonRegistrar) {
 
             botonRegistrar.disabled = true;
             botonRegistrar.textContent = "Registrando...";
-            mensajeFormulario.textContent = "Guardando comercio...";
-            mensajeFormulario.className = "";
+            mensajeFormulario.textContent = "Guardando tu emprendimiento…";
+            mensajeFormulario.className = "cargando";
+            mensajeFormulario.setAttribute("aria-busy", "true");
+
+            let tituloConfirmacion = "";
+            let detalleConfirmacion = "";
 
             try {
                 const clientId = generarClientId();
@@ -128,12 +158,15 @@ if (formulario && mensajeFormulario && botonRegistrar) {
                     if (!esComercio(respuestaJson)) {
                         throw new Error("La respuesta no contiene un comercio válido.");
                     }
-                    mensajeFormulario.textContent = "¡Comercio registrado correctamente!";
+                    tituloConfirmacion = "¡Recibimos tu emprendimiento!";
+                    detalleConfirmacion =
+                        `“${datosComercio.nombre}” se registró correctamente. Gracias por sumarte a la comunidad EcoRuta.`;
                 } catch (errorApi: unknown) {
                     await guardarComercioOffline(datosComercio, clientId);
-                    mensajeFormulario.textContent = "¡Comercio guardado correctamente! Se sincronizará con el servidor cuando vuelva la conexión.";
+                    tituloConfirmacion = "¡Tu emprendimiento quedó guardado!";
+                    detalleConfirmacion =
+                        `“${datosComercio.nombre}” quedó guardado en este dispositivo y se enviará automáticamente cuando vuelva la conexión.`;
                 }
-                mensajeFormulario.className = "exito";
                 formulario.reset();
 
                 campos.forEach(({ id, campo }) => {
@@ -143,12 +176,14 @@ if (formulario && mensajeFormulario && botonRegistrar) {
                     const error = document.getElementById(`error-${id}`);
                     if (error) error.textContent = "";
                 });
+                mostrarConfirmacion(tituloConfirmacion, detalleConfirmacion);
             } catch (error: unknown) {
                 const detalle = error instanceof Error ? error.message : "Inténtalo nuevamente.";
                 mensajeFormulario.textContent =
-                    `No se pudo registrar el comercio. ${detalle}`;
+                    `No se pudo registrar el emprendimiento. ${detalle}`;
                 mensajeFormulario.className = "error";
             } finally {
+                mensajeFormulario.setAttribute("aria-busy", "false");
                 botonRegistrar.disabled = false;
                 botonRegistrar.textContent = "Registrar comercio";
             }
