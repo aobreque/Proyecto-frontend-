@@ -2,8 +2,7 @@ import type { Ruta } from "./types.js";
 import { API_RUTAS_BASE_URL, obtener } from "./api.js";
 import { duracionEnMinutos, formatearDuracion } from "./duracion.js";
 import { filtrarRutas } from "./rutas-utils.js";
-import { crearBotonFavorito } from "./favoritos.js";
-import { guardarRegistros, obtenerRegistros } from "./almacenamiento.js";
+import {crearBotonFavorito, esFavorito} from "./favoritos.js";
 
 const listaRutas = document.querySelector<HTMLUListElement>("#lista-rutas-publicadas");
 const panelItinerario = document.querySelector<HTMLElement>("#panel-itinerario");
@@ -14,7 +13,7 @@ const anunciosRuta = document.querySelector<HTMLElement>("#anuncios");
 let rutasDisponibles: Ruta[] = [];
 let cargandoPublicadas = true;
 let errorPublicadas = "";
-let filtrosPublicados = { origen: "", destino: "" };
+let filtrosPublicados = {origen: "",destino: "",soloFavoritos: false};
 
 function esRuta(dato: unknown): dato is Ruta {
     if (typeof dato !== "object" || dato === null) return false;
@@ -85,8 +84,13 @@ function mostrarItinerario(ruta: Ruta): void {
 function mostrarRutas(rutas: readonly Ruta[]): void {
     if (!listaRutas) return;
 
-    if (rutas.length === 0) {
-        mostrarEstado("No se encontraba tal ruta. Prueba con otro origen o destino.");
+      if (rutas.length === 0) {
+        mostrarEstado(
+            filtrosPublicados.soloFavoritos
+                ? "No tienes rutas favoritas que coincidan con la búsqueda."
+                : "No encontramos rutas que coincidan con ese origen y destino."
+        );
+
         return;
     }
 
@@ -133,7 +137,21 @@ function mostrarRutas(rutas: readonly Ruta[]): void {
 
     listaRutas.replaceChildren(...tarjetas);
 }
+function aplicarFiltrosPublicados(): Ruta[] {
+    const resultados = filtrarRutas(
+        rutasDisponibles,
+        filtrosPublicados.origen,
+        filtrosPublicados.destino
+    );
 
+    if (filtrosPublicados.soloFavoritos) {
+        return resultados.filter(ruta =>
+            esFavorito("ruta", ruta.id)
+        );
+    }
+
+    return resultados;
+}
 async function cargarRutas(): Promise<void> {
     if (!listaRutas) return;
 
@@ -152,26 +170,8 @@ async function cargarRutas(): Promise<void> {
 
         rutasDisponibles = datos;
         cargandoPublicadas = false;
-        errorPublicadas = "";
-        mostrarRutas(filtrarRutas(rutasDisponibles, filtrosPublicados.origen, filtrosPublicados.destino));
-    } catch (errorApi: unknown) {
-        console.warn("No está disponible el servicio de rutas. Intentando recuperar datos locales.", errorApi);
-
-        try {
-            const rutasLocales = await obtenerRegistros("rutas");
-            if (rutasLocales.length > 0 && rutasLocales.every(esRuta)) {
-                rutasDisponibles = rutasLocales;
-                cargandoPublicadas = false;
-                errorPublicadas = "";
-                mostrarRutas(filtrarRutas(rutasDisponibles, filtrosPublicados.origen, filtrosPublicados.destino));
-                if (anunciosRuta) {
-                    anunciosRuta.textContent = "Estamos mostrando rutas guardadas localmente porque el servicio principal no está disponible.";
-                }
-                return;
-            }
-        } catch (errorLocal) {
-            console.warn("No se pudieron recuperar las rutas locales.", errorLocal);
-        }
+        mostrarRutas(aplicarFiltrosPublicados());
+    } catch (error: unknown) {
 
         try {
             const respuestaRespaldo = await fetch(new URL("../datos/rutas-respaldo.json", import.meta.url));
@@ -200,13 +200,33 @@ async function cargarRutas(): Promise<void> {
 }
 
 // Reutiliza el filtro de origen/destino de integración desde el formulario ampliado.
-export function filtrarRutasPublicadas(origen: string, destino: string): void {
-    filtrosPublicados = { origen, destino };
-    if (panelItinerario) panelItinerario.hidden = true;
-    if (cargandoPublicadas) mostrarEstado("Cargando información");
-    else if (errorPublicadas) mostrarEstado(errorPublicadas);
-    else mostrarRutas(filtrarRutas(rutasDisponibles, origen, destino));
-    if (anunciosRuta) anunciosRuta.textContent = "Se actualizaron las propuestas y las rutas publicadas.";
+export function filtrarRutasPublicadas(
+    origen: string,
+    destino: string,
+    soloFavoritos = false
+): void {
+    filtrosPublicados = {
+        origen,
+        destino,
+        soloFavoritos
+    };
+
+    if (panelItinerario) {
+        panelItinerario.hidden = true;
+    }
+
+    if (cargandoPublicadas) {
+        mostrarEstado("Cargando rutas...");
+    } else if (errorPublicadas) {
+        mostrarEstado(errorPublicadas);
+    } else {
+        mostrarRutas(aplicarFiltrosPublicados());
+    }
+
+    if (anunciosRuta) {
+        anunciosRuta.textContent =
+            "Se actualizaron las propuestas y las rutas publicadas.";
+    }
 }
 
 cerrarItinerario?.addEventListener("click", () => {
