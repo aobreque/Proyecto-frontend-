@@ -73,7 +73,7 @@ const ubicaciones = [
     },
     {
         id: "conguillio",
-        nombre: "Acceso referencial a Conguillío",
+        nombre: "Acceso al Parque Nacional Conguillío (referencial)",
         latitud: -38.65,
         longitud: -71.65,
         alias: ["conguillio", "parque nacional conguillio"]
@@ -101,6 +101,28 @@ const ubicaciones = [
     }
 ];
 const puntosInteresPorDestino = {
+    conguillio: [
+        {
+            id: "volcan-llaima",
+            nombre: "Volcán Llaima",
+            latitud: -38.692,
+            longitud: -71.729,
+            tipo: "interes",
+            descripcion: "Volcán ubicado en el Parque Nacional Conguillío. El trazado vial llega al acceso referencial del parque.",
+            fuente: "https://volcano.si.edu/volcano.cfm?vn=357110"
+        }
+    ],
+    "parque nacional conguillio": [
+        {
+            id: "volcan-llaima",
+            nombre: "Volcán Llaima",
+            latitud: -38.692,
+            longitud: -71.729,
+            tipo: "interes",
+            descripcion: "Volcán ubicado en el Parque Nacional Conguillío. El trazado vial llega al acceso referencial del parque.",
+            fuente: "https://volcano.si.edu/volcano.cfm?vn=357110"
+        }
+    ],
     "lican ray": [
         {
             id: "playa-grande-lican-ray",

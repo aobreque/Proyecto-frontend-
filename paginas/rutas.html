@@ -91,19 +91,28 @@
                     </div>
 
                     <div class="campo-ruta col-12 col-md-6">
-                        <label for="destino">¿A dónde quieres ir? <span aria-hidden="true">*</span></label>
+                        <label for="destino">¿Qué destino de interés quieres visitar? <span aria-hidden="true">*</span></label>
                         <select id="destino" name="destino" required class="form-select">
-<option value="">Selecciona un destino</option><option value="villarrica">Villarrica y su costanera · Villarrica</option><option value="pucon">Pucón y el lago Villarrica · Pucón</option><option value="lican-ray">Licán Ray · Lago Calafquén</option><option value="conguillio">Parque Nacional Conguillío · Melipeuco</option><option value="malalcahuello">Reserva Nacional Malalcahuello · Curacautín</option><option value="nahuelbuta">Parque Nacional Nahuelbuta · Angol</option><option value="budi">Lago Budi y entorno costero · Saavedra</option></select>
+                            <option value="">Selecciona un destino de interés</option>
+                            <option value="villarrica">Villarrica y su costanera · Villarrica</option>
+                            <option value="pucon">Pucón y el lago Villarrica · Pucón</option>
+                            <option value="lican-ray">Licán Ray · Lago Calafquén</option>
+                            <option value="conguillio">Volcán Llaima · Parque Nacional Conguillío</option>
+                            <option value="malalcahuello">Reserva Nacional Malalcahuello · Curacautín</option>
+                            <option value="nahuelbuta">Parque Nacional Nahuelbuta · Angol</option>
+                            <option value="budi">Lago Budi y entorno costero · Saavedra</option>
+                        </select>
                     </div>
 
                     <div class="campo-ruta col-12 col-md-6">
                         <label for="fecha-viaje">Fecha del viaje <span aria-hidden="true">*</span></label>
                         <input type="date" id="fecha-viaje" name="fecha-viaje" required class="form-control">
                     </div>
+
                 </div>
 
 
-                <div id="preferencias-avanzadas" hidden>
+                <div id="preferencias-avanzadas">
                     <fieldset class="ec-preferencias">
                         <legend>Personaliza tu recorrido</legend>
 
@@ -156,37 +165,27 @@
 
             <p class="nota-rutas">Catálogo de propuestas orientativas. No se confirman guías, transporte, cupos, precios ni disponibilidad para la fecha elegida.</p>
 
-            <section id="seccion-mapa" class="seccion-mapa" hidden
-                aria-labelledby="titulo-mapa">
-
-                <h2 id="titulo-mapa">Ubicación del destino</h2>
-
-                <p id="descripcion-mapa" aria-live="polite">
-                    Explora la ubicación geográfica del destino seleccionado.
-                </p>
-
-                <div id="mapa-rutas"
-                    role="region"
-                    aria-label="Mapa interactivo de la ruta seleccionada">
-                </div>
-
-                <h3 id="titulo-puntos-mapa" class="ruta-puntos-mapa__titulo">Paradas y puntos de interés</h3>
-                <ol id="lista-puntos-mapa" class="ruta-puntos-mapa" aria-labelledby="titulo-puntos-mapa"></ol>
-
-            </section>
         </section>
 
-        <section class="destinos-listado container-xxl" aria-labelledby="titulo-destinos" id="seccion-propuestas" hidden>
-            <h2 id="titulo-destinos">Propuestas de rutas</h2>
+        <section class="destinos-listado container-xxl" aria-labelledby="titulo-destinos" id="seccion-propuestas">
+            <h2 id="titulo-destinos">Rutas sugeridas para explorar</h2>
 
             <div id="lista-destinos" class="ec-resultados row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 ecoruta-rutas-grid"></div>
             <noscript><p>Activa JavaScript para consultar las propuestas filtradas. Puedes seguir explorando los lugares en <a href="turismo.html">Turismo</a>.</p></noscript>
         </section>
 
-        <section class="destinos-listado container-xxl" aria-labelledby="titulo-publicadas" id="seccion-publicadas" hidden>
+        <section class="destinos-listado container-xxl" aria-labelledby="titulo-publicadas" id="seccion-publicadas">
             <h2 id="titulo-publicadas">Rutas publicadas</h2>
             <p>Estas rutas provienen del listado del equipo y se filtran por ciudad de origen y localidad de destino. Su duración e itinerario están disponibles en cada ficha. La API no informa modalidad de guía, capacidad ni disponibilidad por fecha.</p>
             <ul id="lista-rutas-publicadas" class="grid row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 list-unstyled ecoruta-rutas-grid" aria-live="polite"></ul>
+        </section>
+
+        <section id="seccion-mapa" class="seccion-mapa" hidden aria-labelledby="titulo-mapa">
+            <h2 id="titulo-mapa">Ruta seleccionada</h2>
+            <p id="descripcion-mapa" aria-live="polite"></p>
+            <div id="mapa-rutas" role="region" aria-label="Mapa estático del recorrido seleccionado"></div>
+            <h3 id="titulo-puntos-mapa" class="ruta-puntos-mapa__titulo">Paradas y puntos de interés</h3>
+            <ol id="lista-puntos-mapa" class="ruta-puntos-mapa" aria-labelledby="titulo-puntos-mapa"></ol>
         </section>
 
         <section id="panel-itinerario" class="panel-itinerario container-xxl" aria-labelledby="titulo-itinerario" hidden>

@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = "ecoruta-v8";
+const CACHE_VERSION = "ecoruta-v9";
 const ARCHIVOS_BASE = [
     "./",
     "./index.html",
