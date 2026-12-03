@@ -38,7 +38,15 @@ export function alternarFavorito(
         throw new Error("No se pudo guardar el favorito.");
     }
 
-    return favoritos.has(clave);
+       const guardado = favoritos.has(clave);
+
+    window.dispatchEvent(
+        new CustomEvent("favoritos-actualizados", {
+            detail: { tipo, id, guardado }
+        })
+    );
+
+    return guardado;
 }
 
 export function crearBotonFavorito(

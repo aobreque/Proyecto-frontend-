@@ -21,7 +21,11 @@ export function alternarFavorito(tipo, id) {
     if (!guardarLocal("favoritos", [...favoritos])) {
         throw new Error("No se pudo guardar el favorito.");
     }
-    return favoritos.has(clave);
+    const guardado = favoritos.has(clave);
+    window.dispatchEvent(new CustomEvent("favoritos-actualizados", {
+        detail: { tipo, id, guardado }
+    }));
+    return guardado;
 }
 export function crearBotonFavorito(tipo, id, clase = "btn btn-outline-success mt-2") {
     const boton = document.createElement("button");
