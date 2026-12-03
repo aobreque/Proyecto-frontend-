@@ -67,7 +67,7 @@ body.modo-oscuro .ecoruta-ruta-card .card-text { color: var(--color-text-light);
   .ecoruta-header .accesibilidad button { width: 32px; height: 34px; }
 }
 .ecoruta-header search {
-    border-color: #b7dfbd;
+    border-color: #f7f8f7;
     box-shadow: none;
 }
 
