@@ -237,11 +237,24 @@ nav {
     object-fit: contain;
 }
 
+.logo-imagen--oscuro {
+    display: none;
+}
+
+body.modo-oscuro .logo-imagen--claro {
+    display: none;
+}
+
+body.modo-oscuro .logo-imagen--oscuro {
+    display: block;
+}
+
 .menu {
     display: flex;
     list-style: none;
     gap: 1.75rem;
     flex-wrap: wrap;
+    justify-content: center;
 }
 
 .menu a {

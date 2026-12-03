@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = "ecoruta-v4";
+const CACHE_VERSION = "ecoruta-v6";
 const ARCHIVOS_BASE = [
     "./",
     "./index.html",
@@ -46,6 +46,7 @@ const ARCHIVOS_BASE = [
 
     // Imágenes generales
     "./assets/imagenes/logo_ecoruta.png",
+    "./assets/imagenes/logo_darkmode.png",
     "./assets/imagenes/emprendimiento1_frontend.png",
     "./assets/imagenes/emprendimiento2_frontend.png",
     "./assets/imagenes/lagoLicanray_frontend.jpg",

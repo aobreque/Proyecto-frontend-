@@ -56,7 +56,7 @@
     .ec-explorar search { min-width: 0; max-width: none; }
     .ec-explorar search input { min-width: 0; width: 100%; }
     .ec-explorar nav { padding: 8px 0; }
-    .ec-explorar .menu { gap: 10px 18px; justify-content: flex-start; }
+    .ec-explorar .menu { gap: 10px 18px; justify-content: center; }
     .ec-contenedor { padding: 0 16px; }
     .ec-explorar .ec-intro { padding-top: 36px; }
     .ec-destinos, .ec-resultados, .ec-explorar .campos-ruta { grid-template-columns: minmax(0,1fr); }
