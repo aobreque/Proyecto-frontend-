@@ -2,15 +2,15 @@
 
 ## Integrantes y roles (Sprint actual)
 
-|Angel Obreque|QA/tester|
+|Angel Obreque|Product Owner|
 
-|Sofia Morales|Scrum Master|
+|Sofia Morales|Developer|
 
-|Alejandro lincoguir|Developer|
+|Alejandro lincoguir|Scrum Master|
 
-|Macarena Melin|Developer|
+|Macarena Melin|QA/tester|
 
-|Benjamin jara|Product Owner|
+|Benjamin jara|Developer|
 
 ## Descripción breve
 EcoRuta Temuco es un sitio web enfocado en la promoción del turismo sostenible y consciente en la Región de La Araucanía. 
@@ -48,8 +48,8 @@ El módulo `js/api.ts` centraliza ambas URL base y ofrece las funciones genéric
 
 ## Estado del proyecto
 
-- Sprint actual: Sprint 2
-- Última actualización: 06/10/2026
+- Sprint actual: Sprint 3
+- Última actualización: 03/12/26
 
 ## Tablero Kanban
 
