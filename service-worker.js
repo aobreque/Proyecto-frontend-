@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = "ecoruta-v6-orden-rutas";
+const CACHE_VERSION = "ecoruta-v14-rutas-mapa";
 const ARCHIVOS_BASE = [
     "./",
     "./index.html",
@@ -37,6 +37,7 @@ const ARCHIVOS_BASE = [
     "./js/listar-comercios.js",
     "./js/rutas.js",
     "./js/rutas-explorar.js",
+    "./js/rutas-mapa.js",
     "./js/rutas-catalogo.js",
     "./js/rutas-utils.js",
     "./js/duracion.js",
@@ -46,6 +47,8 @@ const ARCHIVOS_BASE = [
 
     // Imágenes generales
     "./assets/imagenes/logo_ecoruta.png",
+    "./assets/imagenes/logo_darkmode.png",
+    "./assets/iconos/persona-caminando.svg",
     "./assets/imagenes/emprendimiento1_frontend.png",
     "./assets/imagenes/emprendimiento2_frontend.png",
     "./assets/imagenes/lagoLicanray_frontend.jpg",
@@ -60,10 +63,11 @@ const ARCHIVOS_BASE = [
     "./assets/imagenes/fondo villarrica.jpg",
 
     // Imágenes del carrusel
-    "./assets/imagenes/carrusel/img1.webp",
-    "./assets/imagenes/carrusel/img2.webp",
-    "./assets/imagenes/carrusel/img3.webp",
-    "./assets/imagenes/carrusel/img4.webp"
+    "./assets/imagenes/carrusel/carrusel-1.webp",
+    "./assets/imagenes/carrusel/carrusel-2.png",
+    "./assets/imagenes/carrusel/carrusel-3.png",
+    "./assets/imagenes/carrusel/carrusel-4.png",
+    "./assets/imagenes/carrusel/carrusel-5.png"
 ];
 
 

@@ -1,12 +1,10 @@
-import type * as Leaflet from "leaflet";
-declare const L: typeof Leaflet;
 import type { Ruta } from "./types.js";
-import { guardarRegistros } from "./almacenamiento.js";
+import { guardarRegistros, obtenerRegistros } from "./almacenamiento.js";
 import { API_RUTAS_BASE_URL, obtener } from "./api.js";
 import { duracionEnMinutos, formatearDuracion } from "./duracion.js";
 import { ordenarRutas, filtrarCatalogoRegistrado, normalizarTexto } from "./rutas-utils.js";
-import {crearBotonFavorito, esFavorito} from "./favoritos.js";
-
+import { crearBotonFavorito, esFavorito } from "./favoritos.js";
+import { EVENTO_MOSTRAR_RUTA_EN_MAPA, obtenerDatosRutaMapa } from "./rutas-mapa.js";
 
 const listaRutas = document.querySelector<HTMLUListElement>("#lista-rutas-publicadas");
 const panelItinerario = document.querySelector<HTMLElement>("#panel-itinerario");
@@ -18,8 +16,8 @@ const filtroOrigen = document.querySelector<HTMLSelectElement>("#filtro-origen")
 const filtroDestino = document.querySelector<HTMLSelectElement>("#filtro-destino");
 const filtroTransporte = document.querySelector<HTMLSelectElement>("#filtro-transporte");
 const ordenRutas = document.querySelector<HTMLSelectElement>("#orden-rutas");
-const soloFavoritos = document.querySelector<HTMLInputElement>("#solo-favoritos");
-const estadoResultados = document.querySelector<HTMLElement>("#resultado-ruta");
+const soloFavoritos = document.querySelector<HTMLInputElement>("#solo-favoritos-publicadas");
+const estadoResultados = document.querySelector<HTMLElement>("#resultado-rutas-publicadas");
 const estadoDatos = document.querySelector<HTMLElement>("#origen-datos-rutas");
 const parametros = new URLSearchParams(window.location.search);
 const aliasDestinos: Record<string, string> = {pucon:"Pucón",conguillio:"Conguillío",villarrica:"Villarrica",malalcahuello:"Malalcahuello",nahuelbuta:"Nahuelbuta",budi:"Lago Budi","lican-ray":"Licán Ray"};
@@ -28,7 +26,8 @@ let ultimoBotonDetalle: HTMLButtonElement | null = null;
 let rutasDisponibles: Ruta[] = [];
 let cargandoPublicadas = true;
 let errorPublicadas = "";
-let filtrosPublicados = {
+let filtrosFormulario = { origen: "", destino: "", soloFavoritos: false };
+let filtrosCatalogo = {
     origen: parametros.get("origen") ?? "",
     destino: aliasDestinos[parametros.get("destino") ?? ""] ?? parametros.get("destino") ?? "",
     transporte: "", soloFavoritos: false
@@ -99,7 +98,6 @@ function mostrarItinerario(ruta: Ruta): void {
     });
     detalleItinerario.appendChild(pasos);
     panelItinerario.hidden = false;
-    mostrarMapa(ruta.destino);
     document.querySelector<HTMLElement>("#titulo-itinerario")?.focus();
 }
 
@@ -107,10 +105,10 @@ function mostrarRutas(rutas: readonly Ruta[]): void {
     if (!listaRutas) return;
 
       listaRutas.setAttribute("aria-busy", "false");
-    if (estadoResultados) estadoResultados.textContent = `${rutas.length} de ${rutasDisponibles.length} rutas registradas${filtrosPublicados.soloFavoritos ? " · Solo favoritos" : ""}.`;
+    if (estadoResultados) estadoResultados.textContent = `${rutas.length} de ${rutasDisponibles.length} rutas registradas${(filtrosCatalogo.soloFavoritos || filtrosFormulario.soloFavoritos) ? " · Solo favoritos" : ""}.`;
     if (rutas.length === 0) {
         mostrarEstado(
-            filtrosPublicados.soloFavoritos
+            (filtrosCatalogo.soloFavoritos || filtrosFormulario.soloFavoritos)
                 ? "No tienes rutas favoritas que coincidan con la búsqueda."
                 : "No hay rutas registradas que coincidan con estos filtros. Prueba otra opción o limpia los filtros."
         );
@@ -143,17 +141,28 @@ function mostrarRutas(rutas: readonly Ruta[]): void {
         botonDetalle.textContent = "Ver itinerario";
         botonDetalle.addEventListener("click", () => { ultimoBotonDetalle = botonDetalle; mostrarItinerario(ruta); });
 
+        const botonMapa = obtenerDatosRutaMapa(ruta)
+            ? document.createElement("button")
+            : null;
+        if (botonMapa) {
+            botonMapa.type = "button";
+            botonMapa.className = "btn btn-success mt-2 align-self-start";
+            botonMapa.textContent = "Ver recorrido en el mapa";
+            botonMapa.addEventListener("click", () => {
+                window.dispatchEvent(
+                    new CustomEvent(EVENTO_MOSTRAR_RUTA_EN_MAPA, { detail: ruta })
+                );
+            });
+        }
+
         const botonFavorito = crearBotonFavorito(
             "ruta",
             ruta.id
         );
 
-        cuerpo.append(
-            titulo,
-            resumen,
-            botonDetalle,
-            botonFavorito
-        );
+        cuerpo.append(titulo, resumen, botonDetalle);
+        if (botonMapa) cuerpo.appendChild(botonMapa);
+        cuerpo.appendChild(botonFavorito);
         contenido.appendChild(cuerpo);
         tarjeta.appendChild(contenido);
         return tarjeta;
@@ -162,11 +171,14 @@ function mostrarRutas(rutas: readonly Ruta[]): void {
     listaRutas.replaceChildren(...tarjetas);
 }
 function aplicarFiltrosPublicados(): Ruta[] {
+    const rutasPlanificadas = filtrarCatalogoRegistrado(
+        rutasDisponibles, filtrosFormulario.origen, filtrosFormulario.destino, ""
+    );
     const resultados = ordenarRutas(filtrarCatalogoRegistrado(
-        rutasDisponibles, filtrosPublicados.origen, filtrosPublicados.destino, filtrosPublicados.transporte
+        rutasPlanificadas, filtrosCatalogo.origen, filtrosCatalogo.destino, filtrosCatalogo.transporte
     ), ordenRutas?.value ?? "registro");
 
-    if (filtrosPublicados.soloFavoritos) {
+    if (filtrosCatalogo.soloFavoritos || filtrosFormulario.soloFavoritos) {
         return resultados.filter(ruta =>
             esFavorito("ruta", ruta.id)
         );
@@ -196,6 +208,27 @@ async function cargarRutas(): Promise<void> {
         cargandoPublicadas = false;
         mostrarRutas(aplicarFiltrosPublicados());
     } catch (error: unknown) {
+        const detalleServidor = error instanceof Error ? error.message : "Error inesperado al consultar el servidor.";
+        let detalleLocal = "";
+
+        try {
+            const datosLocales = await obtenerRegistros<unknown>("rutas");
+            if (datosLocales.length > 0 && datosLocales.every(esRuta)) {
+                rutasDisponibles = datosLocales;
+                llenarFiltros();
+                if (estadoDatos) estadoDatos.textContent = "El servicio principal no está disponible. Se muestran rutas guardadas localmente.";
+                cargandoPublicadas = false;
+                errorPublicadas = "";
+                mostrarRutas(aplicarFiltrosPublicados());
+                if (anunciosRuta) {
+                    anunciosRuta.textContent = "Estamos mostrando rutas guardadas localmente porque el servicio principal no está disponible.";
+                }
+                return;
+            }
+        } catch (errorLocal: unknown) {
+            detalleLocal = errorLocal instanceof Error ? errorLocal.message : "No se pudieron consultar las rutas guardadas localmente.";
+            console.warn("No se pudieron consultar las rutas guardadas localmente.", errorLocal);
+        }
 
         try {
             const respuestaRespaldo = await fetch(new URL("../datos/rutas-respaldo.json", import.meta.url));
@@ -217,7 +250,8 @@ async function cargarRutas(): Promise<void> {
                 anunciosRuta.textContent = "Estamos mostrando rutas de respaldo porque el servicio principal no está disponible.";
             }
         } catch (errorRespaldo: unknown) {
-            const detalle = errorRespaldo instanceof Error ? errorRespaldo.message : "Error inesperado.";
+            const detalleRespaldo = errorRespaldo instanceof Error ? errorRespaldo.message : "No se pudo cargar el respaldo local.";
+            const detalle = [detalleServidor, detalleLocal, detalleRespaldo].filter(Boolean).join(" ");
             cargandoPublicadas = false;
             errorPublicadas = `No es posible conseguir esos datos. No se pudieron cargar las rutas desde el servidor, el almacenamiento local ni el respaldo. ${detalle}`;
             mostrarEstado(errorPublicadas);
@@ -226,17 +260,8 @@ async function cargarRutas(): Promise<void> {
 }
 
 // Reutiliza el filtro de origen/destino de integración desde el formulario ampliado.
-export function filtrarRutasPublicadas(
-    origen: string,
-    destino: string,
-    soloFavoritos = false
-): void {
-    filtrosPublicados = {
-        origen,
-        destino,
-        soloFavoritos,
-        transporte: filtrosPublicados.transporte
-    };
+export function filtrarRutasPublicadas(origen: string, destino: string, soloFavoritos = false): void {
+    filtrosFormulario = { origen, destino, soloFavoritos };
 
     if (panelItinerario) {
         panelItinerario.hidden = true;
@@ -262,7 +287,7 @@ cerrarItinerario?.addEventListener("click", () => {
 });
 window.addEventListener("favoritos-actualizados", () => {
     if (
-        filtrosPublicados.soloFavoritos &&
+        (filtrosCatalogo.soloFavoritos || filtrosFormulario.soloFavoritos) &&
         !cargandoPublicadas &&
         !errorPublicadas
     ) {
@@ -283,15 +308,20 @@ function llenarSelect(select: HTMLSelectElement | null, valores: string[], etiqu
     select.value = coincidente ?? seleccionado;
 }
 function llenarFiltros(): void {
-    llenarSelect(filtroOrigen, rutasDisponibles.map(r=>r.origen), "Todos los orígenes", filtrosPublicados.origen);
-    llenarSelect(filtroDestino, rutasDisponibles.map(r=>r.destino), "Todos los destinos", filtrosPublicados.destino);
-    llenarSelect(filtroTransporte, rutasDisponibles.map(r=>r.transporte), "Todos los medios", filtrosPublicados.transporte);
+    llenarSelect(filtroOrigen, rutasDisponibles.map(r=>r.origen), "Todos los orígenes", filtrosCatalogo.origen);
+    llenarSelect(filtroDestino, rutasDisponibles.map(r=>r.destino), "Todos los destinos", filtrosCatalogo.destino);
+    llenarSelect(filtroTransporte, rutasDisponibles.map(r=>r.transporte), "Todos los medios", filtrosCatalogo.transporte);
 }
-function cambiarFiltros(): void {
-    filtrosPublicados.transporte = filtroTransporte?.value ?? "";
-    filtrarRutasPublicadas(filtroOrigen?.value ?? "", filtroDestino?.value ?? "", soloFavoritos?.checked ?? false);
+function cambiarFiltrosCatalogo(): void {
+    filtrosCatalogo.origen = filtroOrigen?.value ?? "";
+    filtrosCatalogo.destino = filtroDestino?.value ?? "";
+    filtrosCatalogo.transporte = filtroTransporte?.value ?? "";
+    filtrosCatalogo.soloFavoritos = soloFavoritos?.checked ?? false;
+    if (cargandoPublicadas) mostrarEstado("Cargando información");
+    else if (errorPublicadas) mostrarEstado(errorPublicadas);
+    else mostrarRutas(aplicarFiltrosPublicados());
 }
-[filtroOrigen, filtroDestino, filtroTransporte, soloFavoritos, ordenRutas].forEach(control => control?.addEventListener("change", cambiarFiltros));
+[filtroOrigen, filtroDestino, filtroTransporte, soloFavoritos, ordenRutas].forEach(control => control?.addEventListener("change", cambiarFiltrosCatalogo));
 document.querySelector("#limpiar-filtros-rutas")?.addEventListener("click", () => {
     if (filtroOrigen) filtroOrigen.value = "";
     if (filtroDestino) filtroDestino.value = "";
@@ -300,7 +330,7 @@ document.querySelector("#limpiar-filtros-rutas")?.addEventListener("click", () =
     if (ordenRutas) ordenRutas.value = "registro";
     const buscador = document.querySelector<HTMLInputElement>("#buscar");
     if (buscador) { buscador.value = ""; buscador.dispatchEvent(new Event("input", {bubbles:true})); }
-    cambiarFiltros();
+    cambiarFiltrosCatalogo();
 });
 window.addEventListener("storage", evento => {
     if (evento.key === "ecoruta:favoritos" || evento.key === null) {
@@ -308,103 +338,3 @@ window.addEventListener("storage", evento => {
     }
 });
 void cargarRutas();
-
-interface UbicacionDestino {
-    nombre: string;
-    latitud: number;
-    longitud: number;
-}
-
-// Coordenadas referenciales de los destinos.
-const ubicacionesDestinos: Record<string, UbicacionDestino> = {
-    villarrica: {
-        nombre: "Villarrica",
-        latitud: -39.2857,
-        longitud: -72.2279
-    },
-    pucon: {
-        nombre: "Pucón",
-        latitud: -39.2823,
-        longitud: -71.9543
-    },
-    conguillio: {
-        nombre: "Parque Nacional Conguillío",
-        latitud: -38.65,
-        longitud: -71.65
-    },
-    malalcahuello: {
-        nombre: "Reserva Nacional Malalcahuello",
-        latitud: -38.45,
-        longitud: -71.58
-    },
-    nahuelbuta: {
-        nombre: "Parque Nacional Nahuelbuta",
-        latitud: -37.8,
-        longitud: -73.0
-    },
-    budi: {
-        nombre: "Lago Budi",
-        latitud: -38.86,
-        longitud: -73.2
-    },
-        "lican-ray": {
-        nombre: "Lican Ray",
-        latitud: -39.493,
-        longitud: -72.159
-    }
-};
-
-
-const panelMapa = document.querySelector<HTMLElement>("#seccion-mapa");
-const textoMapa = document.querySelector<HTMLElement>("#descripcion-mapa");
-const elementoMapa = document.querySelector<HTMLDivElement>("#mapa-rutas");
-let mapa: Leaflet.Map | null = null;
-let marcadorDestino: Leaflet.Marker | null = null;
-    function mostrarMapa(destinoSeleccionado: string): void {
-        if (!panelMapa || !textoMapa || !elementoMapa) return;
-        const ubicacion = Object.entries(ubicacionesDestinos).find(([clave, valor]) => normalizarTexto(valor.nombre) === normalizarTexto(destinoSeleccionado) || normalizarTexto(clave) === normalizarTexto(destinoSeleccionado) || normalizarTexto(destinoSeleccionado).includes(normalizarTexto(clave)))?.[1];
-
-        if (!ubicacion) {
-            panelMapa.hidden = true;
-            return;
-        }
-
-        panelMapa.hidden = false;
-
-        if (typeof L === "undefined") {
-            textoMapa.textContent = "El mapa no está disponible en este momento.";
-            return;
-        }
-
-        textoMapa.textContent =
-            `Ubicación referencial de ${ubicacion.nombre}.`;
-
-        const coordenadas: Leaflet.LatLngTuple = [
-            ubicacion.latitud,
-            ubicacion.longitud
-        ];
-
-        if (!mapa) {
-            mapa = L.map(elementoMapa).setView(coordenadas, 11);
-
-            L.tileLayer(
-                "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-                {
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                }
-            ).addTo(mapa);
-
-            marcadorDestino = L.marker(coordenadas).addTo(mapa);
-        } else {
-            mapa.setView(coordenadas, 11);
-            marcadorDestino?.setLatLng(coordenadas);
-        }
-
-        marcadorDestino?.bindPopup(
-            `<strong>${ubicacion.nombre}</strong><br>Ubicación referencial`
-        );
-
-        requestAnimationFrame(() => {
-            mapa?.invalidateSize();
-        });
-    }

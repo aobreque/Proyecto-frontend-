@@ -237,11 +237,24 @@ nav {
     object-fit: contain;
 }
 
+.logo-imagen--oscuro {
+    display: none;
+}
+
+body.modo-oscuro .logo-imagen--claro {
+    display: none;
+}
+
+body.modo-oscuro .logo-imagen--oscuro {
+    display: block;
+}
+
 .menu {
     display: flex;
     list-style: none;
     gap: 1.75rem;
     flex-wrap: wrap;
+    justify-content: center;
 }
 
 .menu a {
@@ -666,8 +679,8 @@ footer {
     --color-action-bg: #3af12d;
     --color-action-text: #1f2e2a;
     --color-error: #a51d15;
-    --color-hero-start: #1d760d;
-    --color-hero-end: #14532d;
+    --color-hero-start: #1d9f19;
+    --color-hero-end: #174a3c;
 
     --radius: 12px;
     --transition: 0.25s ease;
@@ -694,8 +707,8 @@ body.modo-oscuro {
     --color-action-bg: #26d773;
     --color-action-text: #1f2e2a;
     --color-error: #ff8a80;
-    --color-hero-start: #166534;
-    --color-hero-end: #14532d;
+    --color-hero-start: #156b41;
+    --color-hero-end: #052720;
 }
 
 .servicios h2,
