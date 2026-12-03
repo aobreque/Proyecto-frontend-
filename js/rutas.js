@@ -1,7 +1,7 @@
 import { guardarRegistros } from "./almacenamiento.js";
 import { API_RUTAS_BASE_URL, obtener } from "./api.js";
 import { duracionEnMinutos, formatearDuracion } from "./duracion.js";
-import { filtrarRutas, filtrarCatalogoRegistrado, normalizarTexto } from "./rutas-utils.js";
+import { ordenarRutas, filtrarCatalogoRegistrado, normalizarTexto } from "./rutas-utils.js";
 import { crearBotonFavorito, esFavorito } from "./favoritos.js";
 const listaRutas = document.querySelector("#lista-rutas-publicadas");
 const panelItinerario = document.querySelector("#panel-itinerario");
@@ -11,6 +11,7 @@ const anunciosRuta = document.querySelector("#anuncios");
 const filtroOrigen = document.querySelector("#filtro-origen");
 const filtroDestino = document.querySelector("#filtro-destino");
 const filtroTransporte = document.querySelector("#filtro-transporte");
+const ordenRutas = document.querySelector("#orden-rutas");
 const soloFavoritos = document.querySelector("#solo-favoritos");
 const estadoResultados = document.querySelector("#resultado-ruta");
 const estadoDatos = document.querySelector("#origen-datos-rutas");
@@ -125,7 +126,7 @@ function mostrarRutas(rutas) {
     listaRutas.replaceChildren(...tarjetas);
 }
 function aplicarFiltrosPublicados() {
-    const resultados = filtrarCatalogoRegistrado(rutasDisponibles, filtrosPublicados.origen, filtrosPublicados.destino, filtrosPublicados.transporte);
+    const resultados = ordenarRutas(filtrarCatalogoRegistrado(rutasDisponibles, filtrosPublicados.origen, filtrosPublicados.destino, filtrosPublicados.transporte), ordenRutas?.value ?? "registro");
     if (filtrosPublicados.soloFavoritos) {
         return resultados.filter(ruta => esFavorito("ruta", ruta.id));
     }
@@ -243,7 +244,7 @@ function cambiarFiltros() {
     filtrosPublicados.transporte = filtroTransporte?.value ?? "";
     filtrarRutasPublicadas(filtroOrigen?.value ?? "", filtroDestino?.value ?? "", soloFavoritos?.checked ?? false);
 }
-[filtroOrigen, filtroDestino, filtroTransporte, soloFavoritos].forEach(control => control?.addEventListener("change", cambiarFiltros));
+[filtroOrigen, filtroDestino, filtroTransporte, soloFavoritos, ordenRutas].forEach(control => control?.addEventListener("change", cambiarFiltros));
 document.querySelector("#limpiar-filtros-rutas")?.addEventListener("click", () => {
     if (filtroOrigen)
         filtroOrigen.value = "";
@@ -253,6 +254,8 @@ document.querySelector("#limpiar-filtros-rutas")?.addEventListener("click", () =
         filtroTransporte.value = "";
     if (soloFavoritos)
         soloFavoritos.checked = false;
+    if (ordenRutas)
+        ordenRutas.value = "registro";
     const buscador = document.querySelector("#buscar");
     if (buscador) {
         buscador.value = "";

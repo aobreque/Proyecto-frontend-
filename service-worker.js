@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = "ecoruta-v5-rutas-registradas";
+const CACHE_VERSION = "ecoruta-v6-orden-rutas";
 const ARCHIVOS_BASE = [
     "./",
     "./index.html",
