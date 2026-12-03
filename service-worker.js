@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = "ecoruta-v16-fondos-globales";
+const CACHE_VERSION = "ecoruta-v17-impacto-local";
 const ARCHIVOS_BASE = [
     "./",
     "./index.html",

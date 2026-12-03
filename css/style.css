@@ -1423,7 +1423,7 @@ body.modo-oscuro #impacto-local {
     }
 
     #impacto-local .impacto-pilares {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
 }
@@ -1453,6 +1453,10 @@ body.modo-oscuro #impacto-local {
 
     #impacto-local .impacto-pilar {
         padding: 1.25rem;
+    }
+
+    #impacto-local .impacto-pilares {
+        grid-template-columns: 1fr;
     }
 
 }
