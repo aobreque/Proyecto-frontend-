@@ -1230,4 +1230,229 @@ html {
         margin-top: 2rem;
     }
 }
+/* =====================================
+   IMPACTO LOCAL - ECORUTA
+   ===================================== */
 
+#impacto-local {
+    width: calc(100% - 2rem);
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    border-radius: 24px;
+    color: #ffffff;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(23, 74, 60, 0.94),
+            rgba(13, 43, 38, 0.88)
+        ),
+        url("../assets/imagenes/carrusel/carrusel-1.webp");
+
+    background-size: cover;
+    background-position: center;
+
+    border: 1px solid var(--color-border);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* Encabezado */
+
+#impacto-local .impacto-intro {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+#impacto-local .impacto-etiqueta {
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    margin-bottom: 1rem;
+    border-radius: 999px;
+
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+
+    color: var(--color-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+#impacto-local h2 {
+    color: #ffffff;
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    font-weight: 800;
+    margin-bottom: 1rem;
+}
+
+#impacto-local .impacto-intro p {
+    max-width: 720px;
+    margin: 0 auto;
+    color: #e6f4eb;
+    line-height: 1.7;
+}
+
+/* Indicadores regionales */
+
+#impacto-local .impacto-indicadores {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+#impacto-local .impacto-indicador {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    border-radius: 18px;
+
+    background: rgba(0, 0, 0, 0.23);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+#impacto-local .impacto-indicador > span {
+    display: block;
+    font-size: 1.7rem;
+    margin-bottom: 0.5rem;
+}
+
+#impacto-local .impacto-indicador strong {
+    display: block;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #ffffff;
+}
+
+#impacto-local .impacto-indicador p {
+    margin: 0.4rem 0 0;
+    color: #d7e9df;
+    font-size: 0.85rem;
+}
+
+/* Pilares informativos */
+
+#impacto-local .impacto-pilares {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+#impacto-local .impacto-pilar {
+    padding: 1.5rem;
+    min-width: 0;
+    border-radius: 18px;
+
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+#impacto-local .impacto-pilar-encabezado {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+#impacto-local .impacto-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: var(--color-action-text);
+
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+#impacto-local .impacto-categoria {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+
+    color: #d7e9df;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+#impacto-local .impacto-pilar h3 {
+    margin: 0 0 0.65rem;
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+#impacto-local .impacto-pilar p {
+    margin: 0;
+    color: #d7e9df;
+    line-height: 1.7;
+}
+
+/* Compatibilidad con modo oscuro */
+
+body.modo-oscuro #impacto-local {
+    background:
+        linear-gradient(
+            135deg,
+            rgba(5, 39, 32, 0.96),
+            rgba(21, 64, 48, 0.94)
+        ),
+        url("../assets/imagenes/carrusel/carrusel-1.webp");
+
+    background-size: cover;
+    background-position: center;
+}
+
+/* Adaptación para tablets */
+
+@media (max-width: 992px) {
+
+    #impacto-local .impacto-indicadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #impacto-local .impacto-pilares {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* Adaptación para celulares */
+
+@media (max-width: 576px) {
+
+    #impacto-local {
+        width: calc(100% - 1rem);
+        margin: 1.5rem auto;
+        padding: 1.5rem 1rem;
+        border-radius: 16px;
+    }
+
+    #impacto-local .impacto-indicadores {
+        gap: 0.75rem;
+    }
+
+    #impacto-local .impacto-indicador {
+        padding: 1rem 0.5rem;
+    }
+
+    #impacto-local .impacto-indicador strong {
+        font-size: 1.6rem;
+    }
+
+    #impacto-local .impacto-pilar {
+        padding: 1.25rem;
+    }
+
+}
