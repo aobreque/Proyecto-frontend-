@@ -74,6 +74,14 @@
                     <div class="campo-ruta col-12 col-md-4"><label for="filtro-destino">Destino</label><select id="filtro-destino" class="form-select"><option value="">Todos los destinos</option></select></div>
                     <div class="campo-ruta col-12 col-md-4"><label for="filtro-transporte">Medio de desplazamiento</label><select id="filtro-transporte" class="form-select"><option value="">Todos los medios</option></select></div>
                 </div>
+                <div class="campo-ruta mt-3">
+                    <label for="orden-rutas">Ordenar rutas</label>
+                    <select id="orden-rutas" class="form-select" aria-controls="lista-rutas-publicadas">
+                        <option value="registro">Orden original</option>
+                        <option value="nombre">Nombre (A–Z)</option>
+                        <option value="duracion">Menor duración primero</option>
+                    </select>
+                </div>
                 <div class="form-check ec-filtro-favoritos"><input class="form-check-input" type="checkbox" id="solo-favoritos"><label class="form-check-label" for="solo-favoritos">♥ Mostrar solo favoritos</label></div>
                 <button type="button" id="limpiar-filtros-rutas" class="btn btn-outline-success">Limpiar filtros</button>
                 <p id="resultado-ruta" class="resultado-ruta" role="status" aria-live="polite"></p>
