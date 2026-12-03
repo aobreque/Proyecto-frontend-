@@ -133,6 +133,10 @@ function crearEnlaceContacto(contacto: string): HTMLAnchorElement | null {
     enlace.setAttribute("aria-label", `Enviar correo a ${correo}`);
     return enlace;
 }
+function esComercioPublicado(comercio: Comercio): boolean {
+    return comercio.estado === "aprobado" &&
+        !comercio.id.startsWith("local-");
+}
 
 function mostrarComercios(): void {
     if (!listaComercios || !comerciosCargados) return;
@@ -169,7 +173,7 @@ function mostrarComercios(): void {
 
         estado.textContent = soloFavoritosComercios?.checked
             ? "No tienes comercios favoritos disponibles."
-            : "Todavía no hay comercios registrados.";
+            : "Todavía no hay comercios aprobados disponibles.";
 
         elementos.push(estado);
     } else {
@@ -194,7 +198,7 @@ async function cargarComercios(): Promise<void> {
             console.warn("No se pudieron guardar los comercios localmente.", errorAlmacenamiento);
         }
 
-        comerciosDisponibles = datos;
+        comerciosDisponibles = datos.filter(esComercioPublicado);
         comerciosCargados = true;
         usandoRespaldoLocal = false;
 
@@ -208,7 +212,8 @@ async function cargarComercios(): Promise<void> {
                 comerciosLocales.length > 0 &&
                 comerciosLocales.every(esComercio)
             ) {
-                comerciosDisponibles = comerciosLocales;
+                comerciosDisponibles =
+                   comerciosLocales.filter(esComercioPublicado);
                 comerciosCargados = true;
                 usandoRespaldoLocal = true;
 
