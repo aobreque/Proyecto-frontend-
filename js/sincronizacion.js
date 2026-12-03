@@ -33,7 +33,11 @@ export async function sincronizarPendientes() {
                     "clientId" in comercio && comercio.clientId === pendiente.datos.clientId);
                 if (!comercioServidor) {
                     const { id: _idLocal, ...datosServidor } = pendiente.datos;
-                    comercioServidor = await enviar(API_COMERCIOS_BASE_URL, datosServidor);
+                    comercioServidor = await enviar(API_COMERCIOS_BASE_URL, {
+                        ...datosServidor,
+                        estado: "pendiente",
+                        fechaSolicitud: datosServidor.fechaSolicitud ?? pendiente.fecha
+                    });
                 }
                 if (!esComercio(comercioServidor)) {
                     throw new Error("El servidor devolvió un comercio no válido.");

@@ -49,7 +49,16 @@ export async function sincronizarPendientes(): Promise<void> {
 
                 if (!comercioServidor) {
                     const { id: _idLocal, ...datosServidor } = pendiente.datos;
-                    comercioServidor = await enviar<unknown>(API_COMERCIOS_BASE_URL, datosServidor);
+
+                    comercioServidor = await enviar<unknown>(
+                        API_COMERCIOS_BASE_URL,
+                        {
+                            ...datosServidor,
+                            estado: "pendiente",
+                            fechaSolicitud:
+                                datosServidor.fechaSolicitud ?? pendiente.fecha
+                        }
+                    );
                 }
 
                 if (!esComercio(comercioServidor)) {

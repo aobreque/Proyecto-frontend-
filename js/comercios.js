@@ -15,6 +15,16 @@ function esComercio(dato) {
         .every((campo) => typeof comercio[campo] === "string") &&
         (comercio.imagen === undefined || typeof comercio.imagen === "string"));
 }
+const descripcionComercio = document.querySelector("#descripcion");
+const contadorDescripcion = document.querySelector("#contador-descripcion");
+function actualizarContadorDescripcion() {
+    if (!descripcionComercio || !contadorDescripcion)
+        return;
+    contadorDescripcion.textContent =
+        `${descripcionComercio.value.length} / 2000 caracteres`;
+}
+descripcionComercio?.addEventListener("input", actualizarContadorDescripcion);
+actualizarContadorDescripcion();
 function generarClientId() {
     return crypto.randomUUID();
 }
@@ -35,16 +45,48 @@ async function guardarComercioOffline(datosComercio, clientId) {
 }
 function obtenerMensajeError(campo) {
     const valor = campo.value.trim();
-    if (valor === "")
+    if (!valor) {
         return "Este campo es obligatorio.";
-    if (campo.minLength > 0 && valor.length < campo.minLength) {
-        return `Debe tener al menos ${campo.minLength} caracteres.`;
     }
-    if (campo.maxLength > 0 && valor.length > campo.maxLength) {
-        return `No puede superar ${campo.maxLength} caracteres.`;
-    }
-    if (campo.type === "email" && !campo.validity.valid) {
-        return "Ingresa un correo electrónico válido.";
+    switch (campo.id) {
+        case "nombre":
+            if (valor.length < 3 || valor.length > 80) {
+                return "El nombre debe tener entre 3 y 80 caracteres.";
+            }
+            if (!/\p{L}/u.test(valor)) {
+                return "El nombre debe contener letras.";
+            }
+            break;
+        case "descripcion":
+            if (valor.length < 20 || valor.length > 2000) {
+                return "Describe tu emprendimiento utilizando entre 20 y 2000 caracteres.";
+            }
+            if (!/\p{L}/u.test(valor)) {
+                return "Ingresa una descripción válida.";
+            }
+            break;
+        case "ciudad":
+            if (!(campo instanceof HTMLSelectElement) ||
+                !Array.from(campo.options).some(opcion => opcion.value !== "" &&
+                    opcion.value === valor)) {
+                return "Selecciona una comuna válida de La Araucanía.";
+            }
+            break;
+        case "direccion":
+            if (valor.length < 5 || valor.length > 150) {
+                return "La dirección debe tener entre 5 y 150 caracteres.";
+            }
+            if (!/\p{L}/u.test(valor)) {
+                return "Ingresa una dirección comercial válida.";
+            }
+            break;
+        case "contacto":
+            if (valor.length > 254 ||
+                !/^[^\s@]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)+$/.test(valor) ||
+                campo.validity.typeMismatch) {
+                return "Ingresa un correo válido, por ejemplo contacto@negocio.cl.";
+            }
+            break;
     }
     return "";
 }
@@ -56,6 +98,7 @@ function validarCampo(campo) {
         mensajeError = document.createElement("span");
         mensajeError.id = idError;
         mensajeError.className = "error-campo";
+        mensajeError.setAttribute("aria-live", "polite");
         campo.insertAdjacentElement("afterend", mensajeError);
     }
     mensajeError.textContent = error;
@@ -101,6 +144,8 @@ if (formulario && mensajeFormulario && botonRegistrar) {
         });
         formulario.addEventListener("submit", async (evento) => {
             evento.preventDefault();
+            if (botonRegistrar.disabled)
+                return;
             let primerCampoInvalido = null;
             for (const { campo } of campos) {
                 if (campo && !validarCampo(campo) && !primerCampoInvalido) {
@@ -118,10 +163,12 @@ if (formulario && mensajeFormulario && botonRegistrar) {
                 descripcion: obtenerCampo("descripcion")?.value.trim() ?? "",
                 ciudad: obtenerCampo("ciudad")?.value.trim() ?? "",
                 direccion: obtenerCampo("direccion")?.value.trim() ?? "",
-                contacto: obtenerCampo("contacto")?.value.trim() ?? ""
+                contacto: obtenerCampo("contacto")?.value.trim() ?? "",
+                estado: "pendiente",
+                fechaSolicitud: new Date().toISOString()
             };
             botonRegistrar.disabled = true;
-            botonRegistrar.textContent = "Registrando...";
+            botonRegistrar.textContent = "Enviando solicitud...";
             mensajeFormulario.textContent = "Guardando tu emprendimiento…";
             mensajeFormulario.className = "cargando";
             mensajeFormulario.setAttribute("aria-busy", "true");
@@ -137,31 +184,40 @@ if (formulario && mensajeFormulario && botonRegistrar) {
                     if (!esComercio(respuestaJson)) {
                         throw new Error("La respuesta no contiene un comercio válido.");
                     }
-                    tituloConfirmacion = "¡Recibimos tu emprendimiento!";
+                    if (respuestaJson.estado !== "pendiente") {
+                        throw new Error("No se pudo confirmar el estado pendiente de la solicitud.");
+                    }
+                    tituloConfirmacion = "¡Solicitud recibida!";
                     detalleConfirmacion =
-                        `“${datosComercio.nombre}” se registró correctamente. Gracias por sumarte a la comunidad EcoRuta.`;
+                        `La solicitud de “${datosComercio.nombre}” está pendiente de revisión. Nuestro equipo verificará la información antes de autorizar su publicación en EcoRuta.`;
                 }
                 catch (errorApi) {
-                    if (!esErrorTemporalApi(errorApi))
+                    if (!esErrorTemporalApi(errorApi)) {
                         throw errorApi;
+                    }
                     await guardarComercioOffline(datosComercio, clientId);
-                    tituloConfirmacion = "¡Tu emprendimiento quedó guardado!";
+                    tituloConfirmacion =
+                        "¡Solicitud guardada localmente!";
                     detalleConfirmacion =
-                        `“${datosComercio.nombre}” quedó guardado en este dispositivo y se enviará automáticamente cuando vuelva la conexión.`;
+                        `La solicitud de “${datosComercio.nombre}” quedó guardada en este dispositivo. Se enviará cuando vuelva la conexión y posteriormente será revisada por el equipo de EcoRuta.`;
                 }
                 formulario.reset();
+                actualizarContadorDescripcion();
                 campos.forEach(({ id, campo }) => {
                     campo?.classList.remove("campo-valido", "campo-invalido");
                     campo?.removeAttribute("aria-invalid");
                     campo?.removeAttribute("aria-describedby");
                     const error = document.getElementById(`error-${id}`);
-                    if (error)
+                    if (error) {
                         error.textContent = "";
+                    }
                 });
                 mostrarConfirmacion(tituloConfirmacion, detalleConfirmacion);
             }
             catch (error) {
-                const detalle = error instanceof Error ? error.message : "Inténtalo nuevamente.";
+                const detalle = error instanceof Error
+                    ? error.message
+                    : "Inténtalo nuevamente.";
                 mensajeFormulario.textContent =
                     `No se pudo registrar el emprendimiento. ${detalle}`;
                 mensajeFormulario.className = "error";
@@ -169,7 +225,7 @@ if (formulario && mensajeFormulario && botonRegistrar) {
             finally {
                 mensajeFormulario.setAttribute("aria-busy", "false");
                 botonRegistrar.disabled = false;
-                botonRegistrar.textContent = "Registrar comercio";
+                botonRegistrar.textContent = "Enviar solicitud";
             }
         });
     }
