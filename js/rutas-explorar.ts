@@ -216,7 +216,9 @@ if (
         if (!rutas.length) {
             lista.append(
                 parrafo(
-                    "No hay propuestas para esa combinación. Prueba otro destino, modalidad o medio de desplazamiento. No se ha realizado ninguna reserva."
+                    soloFavoritos?.checked
+                        ? "No tienes propuestas favoritas que coincidan con los filtros."
+                        : "No hay propuestas para esa combinación. Prueba otro destino, modalidad o medio de desplazamiento. No se ha realizado ninguna reserva."
                 )
             );
 
@@ -371,8 +373,22 @@ if (
     panelPropuestas.hidden = true;
     panelPublicadas.hidden = true;
     panelMapa.hidden = true;
+     window.addEventListener("favoritos-actualizados", () => {
+        if (soloFavoritos?.checked && !panelPropuestas.hidden) {
+            const resultados = filtrarPropuestas(propuestas, {
+                destino: destino.value,
+                modalidad: modalidad.value,
+                transporte: transporte.value
+            }).filter(ruta =>
+                esFavorito("propuesta", ruta.id)
+            );
 
+            renderizar(resultados);
 
+            mensaje.textContent =
+                `${resultados.length} propuestas favoritas coinciden con los filtros actuales.`;
+        }
+    });
     soloFavoritos?.addEventListener("change", () => {
         if (form.reportValidity()) {
             buscar();

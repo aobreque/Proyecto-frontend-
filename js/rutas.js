@@ -158,4 +158,14 @@ cerrarItinerario?.addEventListener("click", () => {
     if (panelItinerario)
         panelItinerario.hidden = true;
 });
+window.addEventListener("favoritos-actualizados", () => {
+    if (filtrosPublicados.soloFavoritos &&
+        !cargandoPublicadas &&
+        !errorPublicadas) {
+        mostrarRutas(aplicarFiltrosPublicados());
+        if (panelItinerario) {
+            panelItinerario.hidden = true;
+        }
+    }
+});
 void cargarRutas();
