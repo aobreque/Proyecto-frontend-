@@ -4,21 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ingresa tu emprendimiento | EcoRuta</title>
+    <link rel="stylesheet" href="../node_modules/bootstrap/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/comercios.css">
     <link rel="stylesheet" href="../css/explorar.css">
+    <link rel="stylesheet" href="../css/bootstrap-adapt.css">
 </head>
 <body class="ec-explorar">
     <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
     <p id="anuncios" class="sr-only" aria-live="polite"></p>
-    <header>
+    <header class="ecoruta-header">
         <div class="logo">
-            <img src="../assets/imagenes/bus.v2.png" alt="" class="bus">
+            <img src="../assets/imagenes/logo_ecoruta.png" alt="" class="logo-imagen">
             <span>EcoRuta</span>
         </div>
 
         <search>
-            <input id="buscar" type="search" placeholder="Buscar lugares turísticos..." aria-label="Buscar lugares turísticos">
+            <input id="buscar" type="search" placeholder="Busca rutas, destinos o comercios..." aria-label="Buscar rutas, destinos o comercios">
             <button type="button" class="btn-buscar" aria-label="Buscar"></button>
         </search>
 
@@ -28,23 +30,40 @@
             <button type="button" id="btn-modo-oscuro" aria-label="Alternar modo oscuro" aria-pressed="false">🌙</button>
         </div>
 
-        <nav aria-label="Navegación principal">
-            <ul class="menu">
-                <li><a href="../index.html#inicio">Inicio</a></li>
-                <li><a href="../index.html#servicios">Servicios</a></li>
-                <li><a href="turismo.html">Turismo</a></li>
-                <li><a href="rutas.html">Rutas</a></li>
-                <li><a href="emprendedores.html">Ingresa tu emprendimiento</a></li>
-                <li><a href="../index.html#quienes-somos">Quiénes somos</a></li>
-                <li><a href="../index.html#contacto">Contacto</a></li>
+        <nav aria-label="Navegación principal" class="ecoruta-nav">
+            <ul class="menu d-flex flex-wrap justify-content-center gap-3">
+                <li>
+                    <a href="../index.html#inicio">Inicio</a>
+                </li>
+                <li>
+                    <a href="../index.html#servicios">Servicios</a>
+                </li>
+                <li>
+                    <a href="turismo.html">Turismo</a>
+                </li>
+                <li>
+                    <a href="rutas.html">Rutas</a>
+                </li>
+                <li>
+                    <a href="comercios-locales.html">Comercios locales</a>
+                </li>
+                <li>
+                    <a href="emprendedores.html" aria-current="page">Ingresa tu emprendimiento</a>
+                </li>
+                <li>
+                    <a href="../index.html#quienes-somos">Quiénes somos</a>
+                </li>
+                <li>
+                    <a href="../index.html#contacto">Contacto</a>
+                </li>
             </ul>
         </nav>
     </header>
 
 
-<main id="main-content" class="ec-contenedor">
+<main id="main-content" class="ec-contenedor ecoruta-main">
 <section class="ec-intro"><p class="ec-antetitulo">CREZCAMOS EN COMUNIDAD</p><h1>Ingresa tu emprendimiento</h1><p>Acerca tu negocio a quienes recorren La Araucanía. Cuéntanos qué ofreces y dónde encontrarte.</p></section>
-<section class="registro-comercio ec-registro" aria-labelledby="titulo-registro"><h2 id="titulo-registro">Datos de tu emprendimiento</h2><p>Todos los campos son obligatorios. Utiliza un correo de contacto que quieras publicar junto a tu comercio.</p>
+<section class="registro-comercio ec-registro container-xxl" aria-labelledby="titulo-registro"><h2 id="titulo-registro">Datos de tu emprendimiento</h2><p>Todos los campos son obligatorios. Utiliza un correo de contacto que quieras publicar junto a tu comercio.</p>
 <form id="form-comercio">    <!-- Nombre del comercio -->
     <label for="nombre">Nombre del comercio</label>
     <input
@@ -56,6 +75,7 @@
         minlength="3"
         maxlength="100"
         required
+        class="form-control"
     >
 
     <!-- Descripción -->
@@ -67,6 +87,7 @@
         minlength="10"
         maxlength="500"
         required
+        class="form-control"
     ></textarea>
 
     <!-- Localidad -->
@@ -77,6 +98,7 @@
         name="ciudad"
         placeholder="Ej: Victoria"
         required
+        class="form-control"
     >
 
     <!-- Dirección -->
@@ -88,6 +110,7 @@
         name="direccion"
         placeholder="Ej: Avenida Prat 123"
         required
+        class="form-control"
     >
 
     <!-- Correo -->
@@ -99,10 +122,11 @@
         name="contacto"
         placeholder="Ej: contacto@ecocafe.cl"
         required
+        class="form-control"
     >
 
     <!-- Botón de registro -->
-    <button type="submit" id="btn-registrar">
+    <button type="submit" id="btn-registrar" class="btn btn-success">
         Registrar comercio
     </button>
 
@@ -120,5 +144,6 @@
     <script type="module" src="../js/main.js"></script>
     <script type="module" src="../js/comercios.js"></script>
     <script type="module" src="../js/busqueda.js"></script>
+    <script src="../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

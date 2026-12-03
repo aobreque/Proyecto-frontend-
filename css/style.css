@@ -108,6 +108,83 @@ search:focus-within {
     box-shadow: 0 0 0 3px rgba(137, 138, 169, 0.37);
 }
 
+search {
+    position: relative;
+    z-index: 20;
+}
+
+.busqueda-sugerencias {
+    position: absolute;
+    top: calc(100% + 0.55rem);
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    padding: 0.75rem;
+    color: var(--color-text, #263238);
+    background: var(--color-bg, #ffffff);
+    border: 1px solid var(--color-border, #d6e1d8);
+    border-radius: 1rem;
+    box-shadow: 0 14px 32px rgba(20, 50, 30, 0.18);
+    text-align: left;
+}
+
+.busqueda-sugerencias[hidden] {
+    display: none !important;
+}
+
+.busqueda-sugerencias__titulo {
+    margin: 0 0 0.45rem;
+    padding: 0 0.65rem;
+    color: var(--color-primary-dark, #176b36);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.busqueda-sugerencias__lista {
+    display: grid;
+    gap: 0.2rem;
+    max-height: min(24rem, 60vh);
+    overflow-y: auto;
+}
+
+.busqueda-sugerencia {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0.65rem;
+    border: 0;
+    border-radius: 0.7rem;
+    background: transparent;
+    color: var(--color-text, #263238);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.busqueda-sugerencia:hover,
+.busqueda-sugerencia:focus-visible,
+.busqueda-sugerencia.is-active {
+    outline: none;
+    background: var(--color-bg-alt, #eef6ef);
+}
+
+.busqueda-sugerencia__nombre {
+    font-weight: 750;
+}
+
+.busqueda-sugerencia__detalle,
+.busqueda-sugerencias__vacio {
+    margin: 0;
+    color: var(--color-text-light, #52635a);
+    font-size: 0.86rem;
+}
+
+.busqueda-sugerencias__vacio {
+    padding: 0.55rem 0.65rem;
+}
+
 search input[type="search"] {
     flex: 1;
     border: none;
@@ -153,9 +230,10 @@ nav {
     padding-top: 0.4rem;
 }
 
-.bus {
+.logo-imagen {
     height: 42px;
-    width: auto;
+    width: 42px;
+    object-fit: contain;
     object-fit: contain;
 }
 
@@ -188,7 +266,15 @@ nav {
 .menu a:focus-visible {
     color: var(--color-primary-text);
 }
+/* Identificar la página actual en el menú */
+.menu a[aria-current="page"] {
+    color: var(--color-primary-text);
+    font-weight: 800;
+}
 
+.menu a[aria-current="page"]::after {
+    width: 100%;
+}
 .menu a:hover::after,
 .menu a:focus-visible::after {
     width: 100%;
@@ -444,8 +530,9 @@ footer {
         font-size: 1.2rem;
     }
 
-    .bus {
+    .logo-imagen {
         height: 36px;
+        width: 36px;
     }
 
     .card {

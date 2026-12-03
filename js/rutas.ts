@@ -2,6 +2,7 @@ import type { Ruta } from "./types.js";
 import { API_RUTAS_BASE_URL, obtener } from "./api.js";
 import { duracionEnMinutos, formatearDuracion } from "./duracion.js";
 import { filtrarRutas } from "./rutas-utils.js";
+import { crearBotonFavorito } from "./favoritos.js";
 
 const listaRutas = document.querySelector<HTMLUListElement>("#lista-rutas-publicadas");
 const panelItinerario = document.querySelector<HTMLElement>("#panel-itinerario");
@@ -34,7 +35,7 @@ function mostrarEstado(mensaje: string): void {
     if (!listaRutas) return;
 
     const elemento = document.createElement("li");
-    elemento.className = "card";
+    elemento.className = "col-12 ecoruta-estado-rutas";
     elemento.textContent = mensaje;
     listaRutas.replaceChildren(elemento);
 }
@@ -89,21 +90,42 @@ function mostrarRutas(rutas: readonly Ruta[]): void {
 
     const tarjetas = rutas.map((ruta) => {
         const tarjeta = document.createElement("li");
-        tarjeta.className = "card";
+        tarjeta.className = "col";
+
+        const contenido = document.createElement("article");
+        contenido.className = "card h-100 ecoruta-ruta-card";
+
+        const cuerpo = document.createElement("div");
+        cuerpo.className = "card-body d-flex flex-column";
 
         const titulo = document.createElement("h3");
         titulo.textContent = ruta.nombre;
+        titulo.className = "card-title h5";
 
         const resumen = document.createElement("p");
         resumen.textContent =
             `${ruta.origen} → ${ruta.destino} · ${textoDuracion(ruta)} · ${ruta.transporte}`;
+        resumen.className = "card-text";
 
         const botonDetalle = document.createElement("button");
         botonDetalle.type = "button";
+        botonDetalle.className = "btn btn-outline-success mt-auto align-self-start";
         botonDetalle.textContent = "Ver itinerario";
         botonDetalle.addEventListener("click", () => mostrarItinerario(ruta));
 
-        tarjeta.append(titulo, resumen, botonDetalle);
+        const botonFavorito = crearBotonFavorito(
+            "ruta",
+            ruta.id
+        );
+
+        cuerpo.append(
+            titulo,
+            resumen,
+            botonDetalle,
+            botonFavorito
+        );
+        contenido.appendChild(cuerpo);
+        tarjeta.appendChild(contenido);
         return tarjeta;
     });
 
