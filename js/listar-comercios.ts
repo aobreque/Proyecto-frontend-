@@ -1,5 +1,6 @@
 import type { Comercio } from "./types.js";
 import { API_COMERCIOS_BASE_URL, obtener } from "./api.js";
+import { crearBotonFavorito } from "./favoritos.js";
 
 const listaComercios = document.querySelector<HTMLElement>("#lista-comercios");
 
@@ -62,6 +63,13 @@ function crearTarjeta(comercio: Comercio): HTMLElement {
 
     const enlaceContacto = crearEnlaceContacto(comercio.contacto);
     if (enlaceContacto) informacion.append(enlaceContacto);
+
+    const botonFavorito = crearBotonFavorito(
+       "comercio",
+        comercio.id
+    );
+
+    informacion.append(botonFavorito);
 
     articulo.append(imagen, informacion);
     return articulo;
