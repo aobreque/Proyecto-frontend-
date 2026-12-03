@@ -1,9 +1,17 @@
 import type { Comercio } from "./types.js";
 import { API_COMERCIOS_BASE_URL, obtener } from "./api.js";
 import { guardarRegistros, obtenerRegistros } from "./almacenamiento.js";
-import { crearBotonFavorito } from "./favoritos.js";
+import { crearBotonFavorito,esFavorito} from "./favoritos.js";
 
 const listaComercios = document.querySelector<HTMLElement>("#lista-comercios");
+const soloFavoritosComercios =
+    document.querySelector<HTMLInputElement>(
+        "#solo-favoritos-comercios"
+    );
+
+let comerciosDisponibles: Comercio[] = [];
+let comerciosCargados = false;
+let usandoRespaldoLocal = false;
 
 type TipoEstado = "info" | "secondary" | "danger";
 
@@ -126,6 +134,50 @@ function crearEnlaceContacto(contacto: string): HTMLAnchorElement | null {
     return enlace;
 }
 
+function mostrarComercios(): void {
+    if (!listaComercios || !comerciosCargados) return;
+
+    const resultados = soloFavoritosComercios?.checked
+        ? comerciosDisponibles.filter(comercio =>
+            esFavorito("comercio", comercio.id)
+        )
+        : comerciosDisponibles;
+
+    const elementos: HTMLElement[] = [];
+
+    if (usandoRespaldoLocal) {
+        const aviso = document.createElement("p");
+
+        aviso.className =
+            "col-12 alert alert-warning mb-0";
+
+        aviso.textContent =
+            "Mostrando comercios guardados localmente porque el servicio principal no está disponible.";
+
+        aviso.setAttribute("role", "status");
+
+        elementos.push(aviso);
+    }
+
+    if (resultados.length === 0) {
+        const estado = document.createElement("p");
+
+        estado.className =
+            "col-12 alert alert-secondary mb-0";
+
+        estado.setAttribute("role", "status");
+
+        estado.textContent = soloFavoritosComercios?.checked
+            ? "No tienes comercios favoritos disponibles."
+            : "Todavía no hay comercios registrados.";
+
+        elementos.push(estado);
+    } else {
+        elementos.push(...resultados.map(crearTarjeta));
+    }
+
+    listaComercios.replaceChildren(...elementos);
+}
 async function cargarComercios(): Promise<void> {
     if (!listaComercios) return;
     mostrarEstado("Cargando información", "info");
@@ -142,23 +194,25 @@ async function cargarComercios(): Promise<void> {
             console.warn("No se pudieron guardar los comercios localmente.", errorAlmacenamiento);
         }
 
-        if (datos.length === 0) {
-            mostrarEstado("Todavía no hay comercios registrados.", "secondary");
-            return;
-        }
+        comerciosDisponibles = datos;
+        comerciosCargados = true;
+        usandoRespaldoLocal = false;
 
-        listaComercios.replaceChildren(...datos.map(crearTarjeta));
+        mostrarComercios();
     } catch (error: unknown) {
         console.warn("No está disponible el servicio de comercios. Intentando recuperar datos locales.", error);
 
         try {
             const comerciosLocales = await obtenerRegistros("comercios");
-            if (comerciosLocales.length > 0 && comerciosLocales.every(esComercio)) {
-                const aviso = document.createElement("p");
-                aviso.className = "col-12 alert alert-warning mb-0";
-                aviso.textContent = "Mostrando comercios guardados localmente porque el servicio principal no está disponible.";
-                aviso.setAttribute("role", "status");
-                listaComercios.replaceChildren(aviso, ...comerciosLocales.map(crearTarjeta));
+            if (
+                comerciosLocales.length > 0 &&
+                comerciosLocales.every(esComercio)
+            ) {
+                comerciosDisponibles = comerciosLocales;
+                comerciosCargados = true;
+                usandoRespaldoLocal = true;
+
+                mostrarComercios();
                 return;
             }
 
@@ -169,5 +223,13 @@ async function cargarComercios(): Promise<void> {
         }
     }
 }
+soloFavoritosComercios?.addEventListener("change", () => {
+    mostrarComercios();
+});
 
+window.addEventListener("favoritos-actualizados", () => {
+    if (soloFavoritosComercios?.checked) {
+        mostrarComercios();
+    }
+});
 void cargarComercios();
