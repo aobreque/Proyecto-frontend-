@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ingresa tu emprendimiento | EcoRuta</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="../node_modules/bootstrap/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/comercios.css">
     <link rel="stylesheet" href="../css/explorar.css">
@@ -15,12 +15,13 @@
     <p id="anuncios" class="sr-only" aria-live="polite"></p>
     <header class="ecoruta-header">
         <div class="logo">
-            <img src="../assets/imagenes/bus.v2.png" alt="" class="bus">
+            <img src="../assets/imagenes/logo_ecoruta.png" alt="" class="logo-imagen logo-imagen--claro">
+            <img src="../assets/imagenes/logo_darkmode.png" alt="" class="logo-imagen logo-imagen--oscuro" aria-hidden="true">
             <span>EcoRuta</span>
         </div>
 
         <search>
-            <input id="buscar" type="search" placeholder="Buscar contenido..." aria-label="Buscar contenido">
+            <input id="buscar" type="search" placeholder="Busca rutas, destinos o comercios..." aria-label="Buscar rutas, destinos o comercios">
             <button type="button" class="btn-buscar" aria-label="Buscar"></button>
         </search>
 
@@ -36,6 +37,9 @@
                     <a href="../index.html#inicio">Inicio</a>
                 </li>
                 <li>
+                    <a href="../index.html#servicios">Servicios</a>
+                </li>
+                <li>
                     <a href="turismo.html">Turismo</a>
                 </li>
                 <li>
@@ -43,6 +47,12 @@
                 </li>
                 <li>
                     <a href="comercios-locales.html">Comercios locales</a>
+                </li>
+                <li>
+                    <a href="emprendedores.html" aria-current="page">Ingresa tu emprendimiento</a>
+                </li>
+                <li>
+                    <a href="../index.html#quienes-somos">Quiénes somos</a>
                 </li>
                 <li>
                     <a href="../index.html#contacto">Contacto</a>
@@ -55,8 +65,10 @@
 <main id="main-content" class="ec-contenedor ecoruta-main">
 <section class="ec-intro"><p class="ec-antetitulo">CREZCAMOS EN COMUNIDAD</p><h1>Ingresa tu emprendimiento</h1><p>Acerca tu negocio a quienes recorren La Araucanía. Cuéntanos qué ofreces y dónde encontrarte.</p></section>
 <section class="registro-comercio ec-registro container-xxl" aria-labelledby="titulo-registro"><h2 id="titulo-registro">Datos de tu emprendimiento</h2><p>Todos los campos son obligatorios. Utiliza un correo de contacto que quieras publicar junto a tu comercio.</p>
-<form id="form-comercio">    <!-- Nombre del comercio -->
-    <label for="nombre">Nombre del comercio</label>
+<form id="form-comercio" novalidate>
+
+    <!-- Nombre del comercio -->
+    <label for="nombre">Nombre del comercio *</label>
     <input
         type="text"
         autocomplete="organization"
@@ -64,69 +76,125 @@
         name="nombre"
         placeholder="Ej: Eco Café Victoria"
         minlength="3"
-        maxlength="100"
+        maxlength="80"
         required
         class="form-control"
     >
 
     <!-- Descripción -->
-    <label for="descripcion">Descripción</label>
+    <label for="descripcion">Descripción *</label>
     <textarea
         id="descripcion"
         name="descripcion"
-        placeholder="Ej: Cafetería con productos orgánicos y locales"
-        minlength="10"
-        maxlength="500"
+        placeholder="Describe los productos o servicios que ofrece tu emprendimiento"
+        minlength="20"
+        maxlength="2000"
         required
         class="form-control"
+        rows="5"
     ></textarea>
 
-    <!-- Localidad -->
-    <label for="ciudad">Localidad</label>
-    <input
-        type="text"
+    <small id="contador-descripcion" class="text-muted">
+        0 / 2000 caracteres
+    </small>
+
+    <!-- Comuna -->
+    <label for="ciudad">Comuna *</label>
+    <select
         id="ciudad"
         name="ciudad"
-        placeholder="Ej: Victoria"
         required
-        class="form-control"
+        class="form-select"
     >
+        <option value="">Selecciona una comuna</option>
+        <option value="Angol">Angol</option>
+        <option value="Carahue">Carahue</option>
+        <option value="Cholchol">Cholchol</option>
+        <option value="Collipulli">Collipulli</option>
+        <option value="Cunco">Cunco</option>
+        <option value="Curacautín">Curacautín</option>
+        <option value="Curarrehue">Curarrehue</option>
+        <option value="Ercilla">Ercilla</option>
+        <option value="Freire">Freire</option>
+        <option value="Galvarino">Galvarino</option>
+        <option value="Gorbea">Gorbea</option>
+        <option value="Lautaro">Lautaro</option>
+        <option value="Loncoche">Loncoche</option>
+        <option value="Lonquimay">Lonquimay</option>
+        <option value="Los Sauces">Los Sauces</option>
+        <option value="Lumaco">Lumaco</option>
+        <option value="Melipeuco">Melipeuco</option>
+        <option value="Nueva Imperial">Nueva Imperial</option>
+        <option value="Padre Las Casas">Padre Las Casas</option>
+        <option value="Perquenco">Perquenco</option>
+        <option value="Pitrufquén">Pitrufquén</option>
+        <option value="Pucón">Pucón</option>
+        <option value="Purén">Purén</option>
+        <option value="Renaico">Renaico</option>
+        <option value="Saavedra">Saavedra</option>
+        <option value="Temuco">Temuco</option>
+        <option value="Teodoro Schmidt">Teodoro Schmidt</option>
+        <option value="Toltén">Toltén</option>
+        <option value="Traiguén">Traiguén</option>
+        <option value="Victoria">Victoria</option>
+        <option value="Vilcún">Vilcún</option>
+        <option value="Villarrica">Villarrica</option>
+    </select>
 
     <!-- Dirección -->
-    <label for="direccion">Dirección</label>
+    <label for="direccion">Dirección comercial *</label>
     <input
         type="text"
         autocomplete="street-address"
         id="direccion"
         name="direccion"
         placeholder="Ej: Avenida Prat 123"
+        minlength="5"
+        maxlength="150"
         required
         class="form-control"
     >
 
-    <!-- Correo -->
-    <label for="contacto">Correo de contacto</label>
+    <!-- Correo electrónico -->
+    <label for="contacto">Correo de contacto *</label>
     <input
         type="email"
         autocomplete="email"
         id="contacto"
         name="contacto"
         placeholder="Ej: contacto@ecocafe.cl"
+        maxlength="254"
         required
         class="form-control"
     >
 
+    <small class="text-muted">
+        Este correo será visible cuando tu comercio sea aprobado.
+    </small>
+
+    <!-- Aviso de revisión -->
+    <div class="alert alert-info mt-3">
+        Tu solicitud será revisada por el equipo de EcoRuta
+        antes de ser publicada en el catálogo de comercios.
+    </div>
+
     <!-- Botón de registro -->
-    <button type="submit" id="btn-registrar" class="btn btn-success">
-        Registrar comercio
+    <button
+        type="submit"
+        id="btn-registrar"
+        class="btn btn-success"
+    >
+        Enviar solicitud
     </button>
 
     <!-- Mensajes de validación -->
-    <p
+    <div
         id="mensaje-formulario"
         role="status"
         aria-live="polite"
-    ></p>
+        aria-atomic="true"
+        tabindex="-1"
+    ></div>
 
 </form>
 <noscript><p>El envío requiere JavaScript. Puedes completar los campos, pero el registro no se guardará mientras esté desactivado.</p></noscript>
@@ -135,6 +203,6 @@
     <script type="module" src="../js/main.js"></script>
     <script type="module" src="../js/comercios.js"></script>
     <script type="module" src="../js/busqueda.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

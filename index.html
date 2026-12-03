@@ -2,17 +2,18 @@
 <html lang="es">
 
 <head>
+    <link rel="stylesheet" href="css/style.css">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Descubre rutas, destinos turísticos y comercios locales de La Araucanía con EcoRuta.">
     <title>EcoRuta</title>
         <!-- Bootstrap 5.3.8 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/bootstrap-adapt.css">
 </head>
 
-<body>
+<body class="pagina-inicio">
 
     <a href="#main-content" class="skip-link">
         Saltar al contenido principal
@@ -23,11 +24,8 @@
     <!-- ENCABEZADO -->
     <header class="ecoruta-header">
         <div class="logo">
-            <img
-                src="assets/imagenes/bus.v2.png"
-                alt=""
-                class="bus"
-            >
+            <img src="assets/imagenes/logo_ecoruta.png" alt="" class="logo-imagen logo-imagen--claro">
+            <img src="assets/imagenes/logo_darkmode.png" alt="" class="logo-imagen logo-imagen--oscuro" aria-hidden="true">
             <span>EcoRuta</span>
         </div>
 
@@ -35,8 +33,8 @@
             <input
                 type="search"
                 id="buscar"
-                placeholder="Buscar ruta o destino..."
-                aria-label="Buscar ruta o destino"
+                placeholder="Busca rutas, destinos o comercios..."
+                aria-label="Buscar rutas, destinos o comercios"
             >
 
             <button
@@ -85,6 +83,9 @@
                     <a href="#inicio" aria-current="page">Inicio</a>
                 </li>
                 <li>
+                    <a href="#servicios">Servicios</a>
+                </li>
+                <li>
                     <a href="paginas/turismo.html">Turismo</a>
                 </li>
                 <li>
@@ -92,6 +93,12 @@
                 </li>
                 <li>
                     <a href="paginas/comercios-locales.html">Comercios locales</a>
+                </li>
+                <li>
+                    <a href="paginas/emprendedores.html">Ingresa tu emprendimiento</a>
+                </li>
+                <li>
+                    <a href="#quienes-somos">Quiénes somos</a>
                 </li>
                 <li>
                     <a href="#contacto">Contacto</a>
@@ -114,24 +121,26 @@
                 <!-- IMÁGENES -->
                 <div class="carrusel__viewport">
                     <div class="carrusel__track">
+    <img
+        src="assets/imagenes/carrusel/carrusel-1.webp"
+        alt="Vista panorámica de un volcán, lago y araucarias">
 
-                        <img
-                            src="assets/imagenes/carrusel/img1.webp"
-                            alt="Destino turístico de la Araucanía">
+    <img
+        src="assets/imagenes/carrusel/carrusel-2.png"
+        alt="Volcán nevado y lago entre araucarias">
 
-                        <img
-                            src="assets/imagenes/carrusel/img2.webp"
-                            alt="Emprendimiento local de la región">
+    <img
+        src="assets/imagenes/carrusel/carrusel-3.png"
+        alt="Embarcaciones en el lago con un volcán al fondo">
 
-                        <img
-                            src="assets/imagenes/carrusel/img3.webp"
-                            alt="Emprendimiento de la Araucanía">
+    <img
+        src="assets/imagenes/carrusel/carrusel-4.png"
+        alt="Araucarias frente a un volcán nevado">
 
-                        <img
-                            src="assets/imagenes/carrusel/img4.webp"
-                            alt="Paisaje natural de la región">
-
-                    </div>
+    <img
+        src="assets/imagenes/carrusel/carrusel-5.png"
+        alt="Paisaje otoñal con araucarias, lago y volcán">
+</div>
                 </div>
 
                 <!-- TEXTO SUPERPUESTO A LA IMAGEN -->
@@ -212,7 +221,134 @@
             </ul>
 
         </section>
+        <!-- IMPACTO LOCAL -->
+        <section
+            id="impacto-local"
+            class="impacto-local"
+            aria-labelledby="titulo-impacto"
+        >
+            <div class="impacto-intro">
 
+                <span class="impacto-etiqueta">
+                    IMPACTO LOCAL
+                </span>
+
+                <h2 id="titulo-impacto">
+                    Cada viaje apoya a una comunidad
+                </h2>
+
+                <p>
+                    Conectamos viajeros con emprendimientos
+                    locales, promoviendo el turismo consciente
+                    en La Araucanía.
+                </p>
+
+            </div>
+
+            <!-- INDICADORES REGIONALES -->
+            <div class="impacto-indicadores">
+
+                <div class="impacto-indicador">
+                    <span aria-hidden="true">📍</span>
+                    <strong>32</strong>
+                    <p>Comunas de la región</p>
+                </div>
+
+                <div class="impacto-indicador">
+                    <span aria-hidden="true">🏔</span>
+                    <strong>6</strong>
+                    <p>Destinos destacados</p>
+                </div>
+
+                <div class="impacto-indicador">
+                    <span aria-hidden="true">🏪</span>
+                    <strong>Local</strong>
+                    <p>Apoyo a emprendedores</p>
+                </div>
+
+                <div class="impacto-indicador">
+                    <span aria-hidden="true">🌿</span>
+                    <strong>Eco</strong>
+                    <p>Turismo consciente</p>
+                </div>
+
+            </div>
+
+            <!-- PILARES DEL IMPACTO LOCAL -->
+            <div class="impacto-pilares">
+
+                <article class="impacto-pilar">
+
+                    <div class="impacto-pilar-encabezado">
+                        <span
+                            class="impacto-icono"
+                            aria-hidden="true"
+                        >♡</span>
+
+                        <span class="impacto-categoria">
+                            COMUNIDAD
+                        </span>
+                    </div>
+
+                    <h3>Economía local</h3>
+
+                    <p>
+                        Impulsamos los emprendimientos y
+                        comercios de nuestra región,
+                        fortaleciendo el desarrollo local.
+                    </p>
+
+                </article>
+
+                <article class="impacto-pilar">
+
+                    <div class="impacto-pilar-encabezado">
+                        <span
+                            class="impacto-icono"
+                            aria-hidden="true"
+                        >♧</span>
+
+                        <span class="impacto-categoria">
+                            SUSTENTABILIDAD
+                        </span>
+                    </div>
+
+                    <h3>Naturaleza protegida</h3>
+
+                    <p>
+                        Promovemos viajes responsables
+                        que respetan la flora, la fauna
+                        y los ecosistemas de La Araucanía.
+                    </p>
+
+                </article>
+
+                <article class="impacto-pilar">
+
+                    <div class="impacto-pilar-encabezado">
+                        <span
+                            class="impacto-icono"
+                            aria-hidden="true"
+                        >◎</span>
+
+                        <span class="impacto-categoria">
+                            IDENTIDAD
+                        </span>
+                    </div>
+
+                    <h3>Cultura viva</h3>
+
+                    <p>
+                        Valoramos las tradiciones,
+                        la gastronomía y la identidad
+                        cultural de nuestras comunidades.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </section>
         <!-- QUIÉNES SOMOS -->
         <section id="quienes-somos" class="quienes-somos container-xxl">
 
@@ -279,7 +415,6 @@
     <script type="module" src="js/main.js"></script>
     <script type="module" src="js/carrusel.js"></script>
     <script type="module" src="js/busqueda.js"></script>
-    
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

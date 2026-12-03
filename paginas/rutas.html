@@ -4,23 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rutas-EcoRuta</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="../node_modules/bootstrap/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/explorar.css">
     <link rel="stylesheet" href="../css/bootstrap-adapt.css">
-    <link rel="stylesheet"href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="crossorigin="">
+    <link rel="stylesheet" href="../node_modules/leaflet/dist/leaflet.css">
 </head>
 <body class="ec-explorar">
     <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
     <p id="anuncios" class="sr-only" aria-live="polite"></p>
     <header class="ecoruta-header">
         <div class="logo">
-            <img src="../assets/imagenes/bus.v2.png" alt="" class="bus">
+            <img src="../assets/imagenes/logo_ecoruta.png" alt="" class="logo-imagen logo-imagen--claro">
+            <img src="../assets/imagenes/logo_darkmode.png" alt="" class="logo-imagen logo-imagen--oscuro" aria-hidden="true">
             <span>EcoRuta</span>
         </div>
 
         <search>
-            <input id="buscar" type="search" placeholder="Buscar ruta o destino..." aria-label="Buscar ruta o destino">
+            <input id="buscar" type="search" placeholder="Busca rutas, destinos o comercios..." aria-label="Buscar rutas, destinos o comercios">
             <button type="button" class="btn-buscar" aria-label="Buscar"></button>
         </search>
 
@@ -37,6 +38,9 @@
                     <a href="../index.html#inicio">Inicio</a>
                 </li>
                 <li>
+                    <a href="../index.html#servicios">Servicios</a>
+                </li>
+                <li>
                     <a href="turismo.html">Turismo</a>
                 </li>
                 <li>
@@ -44,6 +48,12 @@
                 </li>
                 <li>
                     <a href="comercios-locales.html">Comercios locales</a>
+                </li>
+                <li>
+                    <a href="emprendedores.html">Ingresa tu emprendimiento</a>
+                </li>
+                <li>
+                    <a href="../index.html#quienes-somos">Quiénes somos</a>
                 </li>
                 <li>
                     <a href="../index.html#contacto">Contacto</a>
@@ -59,8 +69,11 @@
         <section class="rutas-listado container-xxl">
             <h1>Agenda tu ruta</h1>
             <p class="rutas-intro">Planifica tu próximo viaje por La Araucanía. Elige un destino y las opciones que te interesan para recorrerlo.</p>
+            <p id="aviso-archivo-local" class="alert alert-warning" role="alert" hidden>
+                Esta página se abrió como archivo local. Para usar la búsqueda, el selector de personas y el mapa, ábrela con Live Server o desde un servidor local.
+            </p>
 
-            <form id="form-ruta" class="form-ruta" aria-describedby="ayuda-ruta" novalidate>
+            <form id="form-ruta" class="form-ruta" aria-describedby="ayuda-ruta">
                 <p id="ayuda-ruta" class="ayuda-formulario">Los campos marcados con <span aria-hidden="true">*</span> son obligatorios.</p>
 
                 <div class="campos-ruta row g-3">
@@ -81,19 +94,52 @@
                     </div>
 
                     <div class="campo-ruta col-12 col-md-6">
-                        <label for="destino">¿A dónde quieres ir? <span aria-hidden="true">*</span></label>
+                        <label for="destino">¿Qué destino de interés quieres visitar? <span aria-hidden="true">*</span></label>
                         <select id="destino" name="destino" required class="form-select">
-<option value="">Selecciona un destino</option><option value="villarrica">Villarrica y su costanera · Villarrica</option><option value="pucon">Pucón y el lago Villarrica · Pucón</option><option value="conguillio">Parque Nacional Conguillío · Melipeuco</option><option value="malalcahuello">Reserva Nacional Malalcahuello · Curacautín</option><option value="nahuelbuta">Parque Nacional Nahuelbuta · Angol</option><option value="budi">Lago Budi y entorno costero · Saavedra</option></select>
+                            <option value="">Selecciona un destino de interés</option>
+                            <option value="villarrica">Villarrica y su costanera · Villarrica</option>
+                            <option value="pucon">Pucón y el lago Villarrica · Pucón</option>
+                            <option value="lican-ray">Licán Ray · Lago Calafquén</option>
+                            <option value="conguillio">Volcán Llaima · Parque Nacional Conguillío</option>
+                            <option value="malalcahuello">Reserva Nacional Malalcahuello · Curacautín</option>
+                            <option value="nahuelbuta">Parque Nacional Nahuelbuta · Angol</option>
+                            <option value="budi">Lago Budi y entorno costero · Saavedra</option>
+                        </select>
                     </div>
 
                     <div class="campo-ruta col-12 col-md-6">
                         <label for="fecha-viaje">Fecha del viaje <span aria-hidden="true">*</span></label>
                         <input type="date" id="fecha-viaje" name="fecha-viaje" required class="form-control">
                     </div>
+
+                    <div class="campo-ruta col-12 col-md-6 personas-campo">
+                        <label id="personas-label" for="boton-personas">Personas</label>
+                        <div class="personas-selector">
+                            <button
+                                id="boton-personas"
+                                class="personas-trigger"
+                                type="button"
+                                aria-labelledby="personas-label personas-resumen"
+                                aria-expanded="false"
+                                aria-controls="panel-personas"
+                            >
+                                <img src="../assets/iconos/persona-caminando.svg" alt="" width="26" height="26">
+                                <span id="personas-resumen">1 persona</span>
+                                <span class="personas-chevron" aria-hidden="true">⌄</span>
+                            </button>
+                            <div id="panel-personas" class="personas-panel" role="group" aria-label="Cantidad de personas" hidden>
+                                <button id="restar-personas" type="button" aria-label="Restar una persona">−</button>
+                                <output id="cantidad-personas" aria-live="polite">1 persona</output>
+                                <button id="sumar-personas" type="button" aria-label="Sumar una persona">+</button>
+                            </div>
+                            <input id="personas" name="personas" type="hidden" value="1">
+                        </div>
+                    </div>
+
                 </div>
 
 
-                <div id="preferencias-avanzadas" hidden>
+                <div id="preferencias-avanzadas">
                     <fieldset class="ec-preferencias">
                         <legend>Personaliza tu recorrido</legend>
 
@@ -128,11 +174,11 @@
                     <input
                         class="form-check-input"
                         type="checkbox"
-                        id="solo-favoritos"
+                        id="solo-favoritos-propuestas"
                     >
                     <label
                         class="form-check-label"
-                        for="solo-favoritos"
+                        for="solo-favoritos-propuestas"
                     >
                         Mostrar solo favoritos
                     </label>
@@ -146,34 +192,61 @@
 
             <p class="nota-rutas">Catálogo de propuestas orientativas. No se confirman guías, transporte, cupos, precios ni disponibilidad para la fecha elegida.</p>
 
-            <section id="seccion-mapa" class="seccion-mapa" hidden
-                aria-labelledby="titulo-mapa">
-
-                <h2 id="titulo-mapa">Ubicación del destino</h2>
-
-                <p id="descripcion-mapa">
-                    Explora la ubicación geográfica del destino seleccionado.
-                </p>
-
-                <div id="mapa-rutas"
-                    role="region"
-                    aria-label="Mapa interactivo del destino seleccionado">
-                </div>
-
-            </section>
         </section>
 
-        <section class="destinos-listado container-xxl" aria-labelledby="titulo-destinos" id="seccion-propuestas" hidden>
-            <h2 id="titulo-destinos">Propuestas de rutas</h2>
+        <section class="destinos-listado container-xxl" aria-labelledby="titulo-destinos" id="seccion-propuestas">
+            <h2 id="titulo-destinos">Rutas sugeridas para explorar</h2>
+            <p>Después de buscar, elige una ruta y pulsa «Ver recorrido en el mapa». El mapa es un complemento y las rutas disponibles permanecen en esta página.</p>
 
             <div id="lista-destinos" class="ec-resultados row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 ecoruta-rutas-grid"></div>
             <noscript><p>Activa JavaScript para consultar las propuestas filtradas. Puedes seguir explorando los lugares en <a href="turismo.html">Turismo</a>.</p></noscript>
         </section>
 
-        <section class="destinos-listado container-xxl" aria-labelledby="titulo-publicadas" id="seccion-publicadas" hidden>
+        <section class="destinos-listado container-xxl" aria-labelledby="titulo-publicadas" id="seccion-publicadas">
             <h2 id="titulo-publicadas">Rutas publicadas</h2>
-            <p>Estas rutas provienen del listado del equipo y se filtran por ciudad de origen y localidad de destino. Su duración e itinerario están disponibles en cada ficha. La API no informa modalidad de guía, capacidad ni disponibilidad por fecha.</p>
-            <ul id="lista-rutas-publicadas" class="grid row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 list-unstyled ecoruta-rutas-grid" aria-live="polite"></ul>
+            <p>Estas rutas provienen del listado del equipo. Puedes filtrar y ordenar el catálogo; cada ficha incluye duración e itinerario. La API no informa guías, capacidad ni disponibilidad por fecha.</p>
+            <p id="origen-datos-rutas" class="ec-ayuda" role="status"></p>
+            <div class="ec-filtros-registradas" aria-labelledby="titulo-filtros-publicadas">
+                <h3 id="titulo-filtros-publicadas">Filtrar rutas publicadas</h3>
+                <div class="campos-ruta row g-3">
+                    <div class="campo-ruta col-12 col-md-4">
+                        <label for="filtro-origen">Origen</label>
+                        <select id="filtro-origen" class="form-select"><option value="">Todos los orígenes</option></select>
+                    </div>
+                    <div class="campo-ruta col-12 col-md-4">
+                        <label for="filtro-destino">Destino</label>
+                        <select id="filtro-destino" class="form-select"><option value="">Todos los destinos</option></select>
+                    </div>
+                    <div class="campo-ruta col-12 col-md-4">
+                        <label for="filtro-transporte">Medio de desplazamiento</label>
+                        <select id="filtro-transporte" class="form-select"><option value="">Todos los medios</option></select>
+                    </div>
+                    <div class="campo-ruta col-12 col-md-6">
+                        <label for="orden-rutas">Ordenar rutas</label>
+                        <select id="orden-rutas" class="form-select" aria-controls="lista-rutas-publicadas">
+                            <option value="registro">Orden original</option>
+                            <option value="nombre">Nombre (A–Z)</option>
+                            <option value="duracion">Menor duración primero</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-check ec-filtro-favoritos mt-3">
+                    <input class="form-check-input" type="checkbox" id="solo-favoritos-publicadas">
+                    <label class="form-check-label" for="solo-favoritos-publicadas">♥ Mostrar solo rutas favoritas</label>
+                </div>
+                <button type="button" id="limpiar-filtros-rutas" class="btn btn-outline-success mt-3">Limpiar filtros del catálogo</button>
+                <p id="resultado-rutas-publicadas" class="resultado-ruta" role="status" aria-live="polite"></p>
+            </div>
+            <ul id="lista-rutas-publicadas" class="grid row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 list-unstyled ecoruta-rutas-grid" aria-busy="true" aria-live="polite"></ul>
+            <noscript><p>Activa JavaScript para cargar el catálogo y usar filtros. Puedes seguir explorando en <a href="turismo.html">Turismo</a>.</p></noscript>
+        </section>
+
+        <section id="seccion-mapa" class="seccion-mapa" hidden aria-labelledby="titulo-mapa">
+            <h2 id="titulo-mapa">Ruta seleccionada</h2>
+            <p id="descripcion-mapa" aria-live="polite"></p>
+            <div id="mapa-rutas" role="region" aria-label="Mapa estático del recorrido seleccionado"></div>
+            <h3 id="titulo-puntos-mapa" class="ruta-puntos-mapa__titulo">Paradas y puntos de interés</h3>
+            <ol id="lista-puntos-mapa" class="ruta-puntos-mapa" aria-labelledby="titulo-puntos-mapa"></ol>
         </section>
 
         <section id="panel-itinerario" class="panel-itinerario container-xxl" aria-labelledby="titulo-itinerario" hidden>
@@ -194,7 +267,15 @@
     <script type="module" src="../js/main.js"></script>
     <script type="module" src="../js/rutas-explorar.js"></script>
     <script type="module" src="../js/busqueda.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="crossorigin=""></script>
+    <script>
+        if (window.location.protocol === "file:") {
+            const aviso = document.querySelector("#aviso-archivo-local");
+            const formularioLocal = document.querySelector("#form-ruta");
+            if (aviso) aviso.hidden = false;
+            formularioLocal?.addEventListener("submit", evento => evento.preventDefault());
+        }
+    </script>
+    <script src="../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../node_modules/leaflet/dist/leaflet.js"></script>
 </body>
 </html>

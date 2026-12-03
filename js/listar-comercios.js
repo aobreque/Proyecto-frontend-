@@ -1,6 +1,11 @@
 import { API_COMERCIOS_BASE_URL, obtener } from "./api.js";
-import { crearBotonFavorito } from "./favoritos.js";
+import { guardarRegistros, obtenerRegistros } from "./almacenamiento.js";
+import { crearBotonFavorito, esFavorito } from "./favoritos.js";
 const listaComercios = document.querySelector("#lista-comercios");
+const soloFavoritosComercios = document.querySelector("#solo-favoritos-comercios");
+let comerciosDisponibles = [];
+let comerciosCargados = false;
+let usandoRespaldoLocal = false;
 function mostrarEstado(texto, tipo) {
     if (!listaComercios)
         return;
@@ -14,8 +19,17 @@ function esComercio(dato) {
     if (typeof dato !== "object" || dato === null)
         return false;
     const comercio = dato;
-    return ["id", "nombre", "descripcion", "ciudad", "direccion", "contacto"]
-        .every((campo) => typeof comercio[campo] === "string");
+    const camposValidos = [
+        "id",
+        "nombre",
+        "descripcion",
+        "ciudad",
+        "direccion",
+        "contacto"
+    ].every((campo) => typeof comercio[campo] === "string");
+    const imagenValida = comercio.imagen === undefined ||
+        typeof comercio.imagen === "string";
+    return camposValidos && imagenValida;
 }
 function crearTarjeta(comercio) {
     const articulo = document.createElement("article");
@@ -23,12 +37,27 @@ function crearTarjeta(comercio) {
     // El formulario no solicita fotografías: no atribuir imágenes ajenas a un negocio.
     const imagen = document.createElement("div");
     imagen.className = "comercio-sin-foto card-img-top";
-    const inicial = document.createElement("span");
-    inicial.textContent = (comercio.nombre?.trim().charAt(0) || "E").toLocaleUpperCase("es");
-    inicial.setAttribute("aria-hidden", "true");
-    const aviso = document.createElement("p");
-    aviso.textContent = "Sin fotografía del emprendimiento";
-    imagen.append(inicial, aviso);
+    if (comercio.imagen && comercio.imagen.trim() !== "") {
+        const fotografia = document.createElement("img");
+        fotografia.src = comercio.imagen;
+        fotografia.alt = `Fotografía de ${comercio.nombre}`;
+        fotografia.className = "comercio-fotografia";
+        fotografia.addEventListener("error", () => {
+            imagen.replaceChildren();
+            const aviso = document.createElement("p");
+            aviso.textContent = "No se pudo cargar la fotografía";
+            imagen.append(aviso);
+        });
+        imagen.append(fotografia);
+    }
+    else {
+        const inicial = document.createElement("span");
+        inicial.textContent = (comercio.nombre?.trim().charAt(0) || "E").toLocaleUpperCase("es");
+        inicial.setAttribute("aria-hidden", "true");
+        const aviso = document.createElement("p");
+        aviso.textContent = "Sin fotografía del emprendimiento";
+        imagen.append(inicial, aviso);
+    }
     const nombre = document.createElement("h2");
     nombre.className = "card-title h5 emprendimiento__nombre";
     nombre.textContent = comercio.nombre || "Sin nombre";
@@ -68,24 +97,90 @@ function crearEnlaceContacto(contacto) {
     enlace.setAttribute("aria-label", `Enviar correo a ${correo}`);
     return enlace;
 }
+function esComercioPublicado(comercio) {
+    // Los registros anteriores al flujo de moderación ya eran públicos.
+    // Solo se ocultan los nuevos pendientes, rechazados o locales sin sincronizar.
+    return (comercio.estado === undefined || comercio.estado === "aprobado") &&
+        !comercio.id.startsWith("local-");
+}
+function mostrarComercios() {
+    if (!listaComercios || !comerciosCargados)
+        return;
+    const resultados = soloFavoritosComercios?.checked
+        ? comerciosDisponibles.filter(comercio => esFavorito("comercio", comercio.id))
+        : comerciosDisponibles;
+    const elementos = [];
+    if (usandoRespaldoLocal) {
+        const aviso = document.createElement("p");
+        aviso.className =
+            "col-12 alert alert-warning mb-0";
+        aviso.textContent =
+            "Mostrando comercios guardados localmente porque el servicio principal no está disponible.";
+        aviso.setAttribute("role", "status");
+        elementos.push(aviso);
+    }
+    if (resultados.length === 0) {
+        const estado = document.createElement("p");
+        estado.className =
+            "col-12 alert alert-secondary mb-0";
+        estado.setAttribute("role", "status");
+        estado.textContent = soloFavoritosComercios?.checked
+            ? "No tienes comercios favoritos disponibles."
+            : "Todavía no hay comercios aprobados disponibles.";
+        elementos.push(estado);
+    }
+    else {
+        elementos.push(...resultados.map(crearTarjeta));
+    }
+    listaComercios.replaceChildren(...elementos);
+}
 async function cargarComercios() {
     if (!listaComercios)
         return;
-    mostrarEstado("Cargando comercios...", "info");
+    mostrarEstado("Cargando información", "info");
     try {
         const datos = await obtener(API_COMERCIOS_BASE_URL);
         if (!Array.isArray(datos) || !datos.every(esComercio)) {
             throw new Error("La respuesta no contiene una lista válida de comercios.");
         }
-        if (datos.length === 0) {
-            mostrarEstado("Todavía no hay comercios registrados.", "secondary");
-            return;
+        try {
+            await guardarRegistros("comercios", datos);
         }
-        listaComercios.replaceChildren(...datos.map(crearTarjeta));
+        catch (errorAlmacenamiento) {
+            console.warn("No se pudieron guardar los comercios localmente.", errorAlmacenamiento);
+        }
+        comerciosDisponibles = datos.filter(esComercioPublicado);
+        comerciosCargados = true;
+        usandoRespaldoLocal = false;
+        mostrarComercios();
     }
     catch (error) {
-        const detalle = error instanceof Error ? error.message : "Error inesperado.";
-        mostrarEstado(`No se pudieron cargar los comercios. ${detalle}`, "danger");
+        console.warn("No está disponible el servicio de comercios. Intentando recuperar datos locales.", error);
+        try {
+            const comerciosLocales = await obtenerRegistros("comercios");
+            if (comerciosLocales.length > 0 &&
+                comerciosLocales.every(esComercio)) {
+                comerciosDisponibles =
+                    comerciosLocales.filter(esComercioPublicado);
+                comerciosCargados = true;
+                usandoRespaldoLocal = true;
+                mostrarComercios();
+                return;
+            }
+            mostrarEstado("No es posible conseguir esos datos. No hay comercios disponibles en el servidor ni guardados localmente.", "danger");
+        }
+        catch (errorLocal) {
+            const detalle = errorLocal instanceof Error ? errorLocal.message : "Error inesperado.";
+            mostrarEstado(`No es posible conseguir esos datos. No se pudieron recuperar los comercios locales. ${detalle}`, "danger");
+        }
     }
 }
+soloFavoritosComercios?.addEventListener("change", () => {
+    mostrarComercios();
+});
+window.addEventListener("favoritos-actualizados", () => {
+    if (soloFavoritosComercios?.checked) {
+        mostrarComercios();
+    }
+});
 void cargarComercios();

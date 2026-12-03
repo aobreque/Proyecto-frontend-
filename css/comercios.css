@@ -90,12 +90,63 @@
     margin-top: 15px;
 }
 
+#mensaje-formulario:empty {
+    display: none;
+}
+
+#mensaje-formulario.cargando {
+    color: var(--color-text-light);
+    text-align: left;
+}
+
 #mensaje-formulario.error {
     color: var(--color-error);
 }
 
 #mensaje-formulario.exito {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+    color: var(--color-text);
+    text-align: left;
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-left: 5px solid var(--color-primary-dark);
+    border-radius: 12px;
+}
+
+.mensaje-confirmacion__icono {
+    display: grid;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    place-items: center;
     color: var(--color-primary-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-primary-dark);
+    border-radius: 50%;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.mensaje-confirmacion__contenido {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.mensaje-confirmacion__titulo {
+    color: var(--color-primary-text);
+    font-size: 1.05rem;
+}
+
+.mensaje-confirmacion__detalle {
+    margin: 0;
+    color: var(--color-text);
+    font-weight: 400;
+    line-height: 1.55;
 }
 
 @media (max-width: 600px) {
@@ -277,4 +328,20 @@
 .ec-comercios #lista-comercios > .alert {
     flex: 0 0 100%;
     width: 100%;
+}
+
+
+/* Fotografías de los emprendimientos */
+.ec-comercios .comercio-sin-foto {
+    height: 200px;
+    min-height: 200px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.ec-comercios .comercio-fotografia {
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
 }

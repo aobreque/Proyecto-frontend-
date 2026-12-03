@@ -1,6 +1,7 @@
 import { filtrarRutasPublicadas } from "./rutas.js";
 import { propuestas } from "./rutas-catalogo.js";
 import { crearBotonFavorito, esFavorito } from "./favoritos.js";
+import { calcularGeometriaRuta, EVENTO_MOSTRAR_RUTA_EN_MAPA, obtenerDatosRutaMapa } from "./rutas-mapa.js";
 // Imágenes de los destinos existentes.
 const imagenesDestinos = {
     villarrica: "../assets/imagenes/fondo villarrica.jpg",
@@ -8,40 +9,25 @@ const imagenesDestinos = {
     conguillio: "../assets/imagenes/fondo conguillio.jpg",
     malalcahuello: "../assets/imagenes/fondo malalcahuello.jpg",
     nahuelbuta: "../assets/imagenes/fondo nahuelbuta.jpg",
-    budi: "../assets/imagenes/fondo lago budi.jpg"
+    budi: "../assets/imagenes/fondo lago budi.jpg",
+    "lican-ray": "../assets/imagenes/turismo/lican-ray.jpg"
 };
-// Coordenadas referenciales de los destinos.
-const ubicacionesDestinos = {
-    villarrica: {
-        nombre: "Villarrica",
-        latitud: -39.2857,
-        longitud: -72.2279
-    },
-    pucon: {
-        nombre: "Pucón",
-        latitud: -39.2823,
-        longitud: -71.9543
-    },
-    conguillio: {
-        nombre: "Parque Nacional Conguillío",
-        latitud: -38.65,
-        longitud: -71.65
-    },
-    malalcahuello: {
-        nombre: "Reserva Nacional Malalcahuello",
-        latitud: -38.45,
-        longitud: -71.58
-    },
-    nahuelbuta: {
-        nombre: "Parque Nacional Nahuelbuta",
-        latitud: -37.8,
-        longitud: -73.0
-    },
-    budi: {
-        nombre: "Lago Budi",
-        latitud: -38.86,
-        longitud: -73.2
-    }
+const nombresDestinoMapa = {
+    villarrica: "Villarrica",
+    pucon: "Pucón",
+    "lican-ray": "Licán Ray",
+    conguillio: "Parque Nacional Conguillío",
+    malalcahuello: "Reserva Nacional Malalcahuello",
+    nahuelbuta: "Parque Nacional Nahuelbuta",
+    budi: "Lago Budi"
+};
+const paradasDesdeTemuco = {
+    pucon: "Villarrica",
+    "lican-ray": "Villarrica",
+    conguillio: "Melipeuco",
+    malalcahuello: "Curacautín",
+    nahuelbuta: "Angol",
+    budi: "Saavedra"
 };
 // Enlaces a las secciones de Turismo.
 const enlacesDestinos = {
@@ -50,7 +36,8 @@ const enlacesDestinos = {
     conguillio: "turismo.html#titulo-conguillio",
     malalcahuello: "turismo.html#titulo-malalcahuello",
     nahuelbuta: "turismo.html#titulo-nahuelbuta",
-    budi: "turismo.html#titulo-budi"
+    budi: "turismo.html#titulo-budi",
+    "lican-ray": "turismo.html#titulo-lican-ray"
 };
 export function filtrarPropuestas(rutas, filtros) {
     return rutas.filter(ruta => (!filtros.destino || ruta.destino === filtros.destino)
@@ -67,6 +54,15 @@ const seccionPublicadas = document.querySelector("#seccion-publicadas");
 const seccionMapa = document.querySelector("#seccion-mapa");
 const contenedorMapa = document.querySelector("#mapa-rutas");
 const descripcionMapa = document.querySelector("#descripcion-mapa");
+const tituloMapa = document.querySelector("#titulo-mapa");
+const listaPuntosMapa = document.querySelector("#lista-puntos-mapa");
+const botonPersonas = document.querySelector("#boton-personas");
+const panelPersonas = document.querySelector("#panel-personas");
+const salidaPersonas = document.querySelector("#cantidad-personas");
+const resumenPersonas = document.querySelector("#personas-resumen");
+const campoPersonas = document.querySelector("#personas");
+const restarPersonas = document.querySelector("#restar-personas");
+const sumarPersonas = document.querySelector("#sumar-personas");
 if (formulario &&
     listado &&
     estado &&
@@ -75,7 +71,9 @@ if (formulario &&
     seccionPublicadas &&
     seccionMapa &&
     contenedorMapa &&
-    descripcionMapa) {
+    descripcionMapa &&
+    tituloMapa &&
+    listaPuntosMapa) {
     const form = formulario;
     const lista = listado;
     const mensaje = estado;
@@ -85,6 +83,8 @@ if (formulario &&
     const panelMapa = seccionMapa;
     const elementoMapa = contenedorMapa;
     const textoMapa = descripcionMapa;
+    const encabezadoMapa = tituloMapa;
+    const listaPuntos = listaPuntosMapa;
     function campo(id) {
         const elemento = form.querySelector(`#${id}`);
         if (!(elemento instanceof HTMLInputElement ||
@@ -98,43 +98,211 @@ if (formulario &&
     const fecha = campo("fecha-viaje");
     const modalidad = campo("modalidad");
     const transporte = campo("transporte");
-    const soloFavoritos = form.querySelector("#solo-favoritos");
-    let mapa = null;
-    let marcadorDestino = null;
-    // Visualiza la ubicación referencial del destino.
-    function mostrarMapa(destinoSeleccionado) {
-        const ubicacion = ubicacionesDestinos[destinoSeleccionado];
-        if (!ubicacion) {
-            panelMapa.hidden = true;
+    const soloFavoritos = form.querySelector("#solo-favoritos-propuestas");
+    const resumenPersonasUI = resumenPersonas;
+    const salidaPersonasUI = salidaPersonas;
+    const campoPersonasUI = campoPersonas;
+    const panelPersonasUI = panelPersonas;
+    const botonPersonasUI = botonPersonas;
+    let numeroPersonas = Number(campoPersonasUI?.value) || 1;
+    function actualizarPersonas(cantidad) {
+        numeroPersonas = Math.max(1, Math.min(20, cantidad));
+        const etiqueta = numeroPersonas === 1
+            ? "1 persona"
+            : `${numeroPersonas} personas`;
+        if (resumenPersonasUI)
+            resumenPersonasUI.textContent = etiqueta;
+        if (salidaPersonasUI)
+            salidaPersonasUI.textContent = etiqueta;
+        if (campoPersonasUI)
+            campoPersonasUI.value = String(numeroPersonas);
+        if (restarPersonas)
+            restarPersonas.disabled = numeroPersonas <= 1;
+        if (sumarPersonas)
+            sumarPersonas.disabled = numeroPersonas >= 20;
+    }
+    botonPersonasUI?.addEventListener("click", () => {
+        if (!panelPersonasUI)
             return;
-        }
-        panelMapa.hidden = false;
+        panelPersonasUI.hidden = !panelPersonasUI.hidden;
+        botonPersonasUI.setAttribute("aria-expanded", String(!panelPersonasUI.hidden));
+    });
+    restarPersonas?.addEventListener("click", () => actualizarPersonas(numeroPersonas - 1));
+    sumarPersonas?.addEventListener("click", () => actualizarPersonas(numeroPersonas + 1));
+    actualizarPersonas(numeroPersonas);
+    if (!(origen instanceof HTMLSelectElement)) {
+        throw new Error("El campo origen debe ser una lista desplegable.");
+    }
+    let mapa = null;
+    let capaMarcadoresRuta = null;
+    let trazoRuta = null;
+    let solicitudRuta = null;
+    function crearMapa(centro) {
         if (typeof L === "undefined") {
             textoMapa.textContent = "El mapa no está disponible en este momento.";
-            return;
+            return null;
         }
-        textoMapa.textContent =
-            `Ubicación referencial de ${ubicacion.nombre}.`;
-        const coordenadas = [
-            ubicacion.latitud,
-            ubicacion.longitud
-        ];
         if (!mapa) {
-            mapa = L.map(elementoMapa).setView(coordenadas, 11);
-            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            mapa = L.map(elementoMapa, {
+                dragging: false,
+                touchZoom: false,
+                scrollWheelZoom: false,
+                doubleClickZoom: false,
+                boxZoom: false,
+                keyboard: false,
+                zoomControl: false
+            }).setView(centro, 11);
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
             }).addTo(mapa);
-            marcadorDestino = L.marker(coordenadas).addTo(mapa);
         }
-        else {
-            mapa.setView(coordenadas, 11);
-            marcadorDestino?.setLatLng(coordenadas);
-        }
-        marcadorDestino?.bindPopup(`<strong>${ubicacion.nombre}</strong><br>Ubicación referencial`);
-        requestAnimationFrame(() => {
-            mapa?.invalidateSize();
+        return mapa;
+    }
+    function limpiarLineaRuta() {
+        if (trazoRuta)
+            trazoRuta.remove();
+        trazoRuta = null;
+    }
+    function limpiarRutaDelMapa() {
+        limpiarLineaRuta();
+        capaMarcadoresRuta?.clearLayers();
+    }
+    function etiquetaTipoPunto(tipo) {
+        const etiquetas = {
+            origen: "Inicio",
+            parada: "Parada",
+            destino: "Destino",
+            interes: "Punto de interés"
+        };
+        return etiquetas[tipo];
+    }
+    function renderizarPuntosMapa(puntos) {
+        listaPuntos.replaceChildren();
+        puntos.forEach((punto) => {
+            const elemento = document.createElement("li");
+            const titulo = document.createElement("strong");
+            const tipo = document.createElement("span");
+            const descripcion = document.createElement("p");
+            titulo.textContent = punto.nombre;
+            tipo.className = "ruta-punto-mapa__tipo";
+            tipo.textContent = etiquetaTipoPunto(punto.tipo);
+            descripcion.textContent = punto.descripcion;
+            elemento.append(titulo, tipo, descripcion);
+            if (punto.fuente) {
+                const fuente = document.createElement("a");
+                fuente.href = punto.fuente;
+                fuente.target = "_blank";
+                fuente.rel = "noopener noreferrer";
+                fuente.textContent = "Fuente del punto";
+                elemento.appendChild(fuente);
+            }
+            listaPuntos.appendChild(elemento);
         });
     }
+    function agregarMarcadoresRuta(puntos) {
+        if (!mapa)
+            return;
+        const capa = capaMarcadoresRuta ?? L.layerGroup().addTo(mapa);
+        capaMarcadoresRuta = capa;
+        capa.clearLayers();
+        puntos.forEach((punto) => {
+            const color = punto.tipo === "origen"
+                ? "#167a39"
+                : punto.tipo === "destino"
+                    ? "#14532d"
+                    : punto.tipo === "interes"
+                        ? "#df7b12"
+                        : "#2775b6";
+            const marcador = L.circleMarker([punto.latitud, punto.longitud], {
+                radius: punto.tipo === "interes" ? 8 : 7,
+                color,
+                fillColor: color,
+                fillOpacity: 0.9,
+                weight: 2,
+                interactive: false
+            });
+            marcador.addTo(capa);
+        });
+    }
+    function dibujarLineaRuta(coordenadas, puntosVisibles) {
+        if (!mapa)
+            return;
+        trazoRuta?.remove();
+        const color = getComputedStyle(document.body)
+            .getPropertyValue("--color-primary-dark")
+            .trim() || "#176b36";
+        trazoRuta = L.polyline(coordenadas, {
+            color,
+            weight: 5,
+            opacity: 0.9,
+            interactive: false
+        }).addTo(mapa);
+        const limites = [...coordenadas];
+        puntosVisibles.forEach((punto) => {
+            limites.push([punto.latitud, punto.longitud]);
+        });
+        mapa.fitBounds(limites, { padding: [24, 24], maxZoom: 12 });
+    }
+    async function mostrarRutaSeleccionada(ruta) {
+        const datosMapa = obtenerDatosRutaMapa(ruta);
+        if (!datosMapa) {
+            textoMapa.textContent = "No es posible conseguir esos datos para mostrar esta ruta en el mapa.";
+            return;
+        }
+        const puntosVisibles = [...datosMapa.puntosRecorrido, ...datosMapa.puntosInteres];
+        const puntoInicio = datosMapa.puntosRecorrido[0];
+        panelMapa.hidden = false;
+        const mapaActual = crearMapa([
+            puntoInicio.latitud,
+            puntoInicio.longitud
+        ]);
+        if (!mapaActual)
+            return;
+        solicitudRuta?.abort();
+        const solicitudActual = new AbortController();
+        solicitudRuta = solicitudActual;
+        trazoRuta?.remove();
+        trazoRuta = null;
+        capaMarcadoresRuta ??= L.layerGroup().addTo(mapaActual);
+        capaMarcadoresRuta.clearLayers();
+        encabezadoMapa.textContent = `Ruta: ${ruta.origen} → ${ruta.destino}`;
+        textoMapa.textContent = "Cargando información del trazado y sus puntos de interés.";
+        renderizarPuntosMapa(puntosVisibles);
+        agregarMarcadoresRuta(puntosVisibles);
+        requestAnimationFrame(() => mapaActual.invalidateSize());
+        const reduceMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        panelMapa.scrollIntoView({
+            behavior: reduceMovimiento ? "auto" : "smooth",
+            block: "start"
+        });
+        try {
+            const geometria = await calcularGeometriaRuta(datosMapa.puntosRecorrido, solicitudActual.signal);
+            if (solicitudRuta !== solicitudActual)
+                return;
+            dibujarLineaRuta(geometria.coordenadas, puntosVisibles);
+            const kilometros = (geometria.distanciaMetros / 1000).toFixed(1);
+            const minutos = Math.round(geometria.duracionSegundos / 60);
+            const duracion = minutos >= 60
+                ? `${Math.floor(minutos / 60)} h ${minutos % 60} min`
+                : `${minutos} min`;
+            textoMapa.textContent =
+                `Recorrido vial estimado: ${kilometros} km, ${duracion}. `
+                    + "El tiempo se estima en vehículo; es referencial y no confirma buses, horarios, paradas ni accesibilidad peatonal.";
+        }
+        catch (error) {
+            if (solicitudRuta !== solicitudActual || solicitudActual.signal.aborted)
+                return;
+            limpiarLineaRuta();
+            textoMapa.textContent =
+                "No es posible conseguir esos datos para mostrar el trazado ahora. Los puntos de inicio, destino e interés siguen visibles.";
+            console.warn("No se pudo calcular la geometría de la ruta.", error);
+        }
+    }
+    window.addEventListener(EVENTO_MOSTRAR_RUTA_EN_MAPA, (evento) => {
+        const ruta = evento.detail;
+        if (ruta)
+            void mostrarRutaSeleccionada(ruta);
+    });
     // Impide seleccionar fechas anteriores a hoy.
     const hoy = new Date();
     fecha.setAttribute("min", `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`);
@@ -147,7 +315,9 @@ if (formulario &&
     function renderizar(rutas) {
         lista.replaceChildren();
         if (!rutas.length) {
-            lista.append(parrafo("No hay propuestas para esa combinación. Prueba otro destino, modalidad o medio de desplazamiento. No se ha realizado ninguna reserva."));
+            lista.append(parrafo(soloFavoritos?.checked
+                ? "No tienes propuestas favoritas que coincidan con los filtros."
+                : "No hay propuestas para esa combinación. Prueba otro destino, modalidad o medio de desplazamiento. No se ha realizado ninguna reserva."));
             return;
         }
         rutas.forEach(ruta => {
@@ -188,14 +358,50 @@ if (formulario &&
             botonDestino.href = enlacesDestinos[ruta.destino];
             botonDestino.className = "ec-boton-destino";
             botonDestino.textContent = "Ver destino";
+            const destinoMapa = nombresDestinoMapa[ruta.destino] ?? ruta.localidad;
+            const paradaIntermedia = origen.value === "Temuco"
+                ? paradasDesdeTemuco[ruta.destino]
+                : undefined;
+            const rutaMapa = {
+                id: ruta.id,
+                createdAt: "",
+                nombre: ruta.nombre,
+                origen: origen.value,
+                destino: destinoMapa,
+                duracion: "",
+                transporte: ruta.transporte === "pie" ? "A pie" : "Transporte vehicular",
+                itinerario: [
+                    `Salida desde ${origen.value}`,
+                    ...(paradaIntermedia ? [`Parada referencial en ${paradaIntermedia}`] : []),
+                    `Llegada a ${destinoMapa}`
+                ].join("; ")
+            };
+            const botonMapa = origen.value && obtenerDatosRutaMapa(rutaMapa)
+                ? document.createElement("button")
+                : null;
+            if (botonMapa) {
+                botonMapa.type = "button";
+                botonMapa.className = "btn btn-outline-success mt-2";
+                botonMapa.textContent = "Ver recorrido en el mapa";
+                botonMapa.addEventListener("click", () => {
+                    window.dispatchEvent(new CustomEvent(EVENTO_MOSTRAR_RUTA_EN_MAPA, { detail: rutaMapa }));
+                });
+            }
             // Nueva funcionalidad de favoritos.
             const botonFavorito = crearBotonFavorito("propuesta", ruta.id);
             tarjeta.append(imagen, etiqueta, titulo, localidad, parrafo(ruta.descripcion), caracteristicas, detalle, botonDestino, botonFavorito);
+            if (botonMapa)
+                tarjeta.appendChild(botonMapa);
             lista.append(tarjeta);
         });
     }
     // Ejecuta la búsqueda de rutas.
     function buscar() {
+        solicitudRuta?.abort();
+        solicitudRuta = null;
+        limpiarRutaDelMapa();
+        listaPuntos.replaceChildren();
+        panelMapa.hidden = true;
         let resultados = filtrarPropuestas(propuestas, {
             destino: destino.value,
             modalidad: modalidad.value,
@@ -205,8 +411,8 @@ if (formulario &&
             resultados = resultados.filter(ruta => esFavorito("propuesta", ruta.id));
         }
         renderizar(resultados);
-        mostrarMapa(destino.value);
         const destinosPublicados = {
+            "lican-ray": "Licán Ray",
             conguillio: "Conguillío",
             malalcahuello: "Malalcahuello",
             nahuelbuta: "Nahuelbuta",
@@ -220,21 +426,69 @@ if (formulario &&
         panelPropuestas.hidden = false;
         panelPublicadas.hidden = false;
         mensaje.textContent =
-            `${resultados.length} propuestas. Origen de planificación: ${origen.value}. Fecha deseada: ${fecha.value}. No confirma cupos ni servicios.`;
+            `${resultados.length} propuestas para ${numeroPersonas === 1 ? "1 persona" : `${numeroPersonas} personas`}. Origen: ${origen.value}. Fecha: ${fecha.value}. No confirma cupos ni servicios.`;
         mensaje.focus();
+        const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const resultadosVisibles = resultados.length > 0
+            ? panelPropuestas
+            : panelPublicadas;
+        resultadosVisibles.scrollIntoView({
+            behavior: reducirMovimiento ? "auto" : "smooth",
+            block: "start"
+        });
     }
-    // Recibe un destino seleccionado desde Turismo.
-    const parametro = new URLSearchParams(window.location.search).get("destino");
-    if (parametro && propuestas.some(ruta => ruta.destino === parametro)) {
-        destino.value = parametro;
-        mensaje.textContent =
-            "Destino seleccionado desde Turismo. Completa origen y fecha para buscar rutas.";
+    // Precarga el origen y el destino elegidos en una recomendación de búsqueda.
+    const parametros = new URLSearchParams(window.location.search);
+    const parametroOrigen = parametros.get("origen");
+    const parametroDestino = parametros.get("destino");
+    const origenPrecargado = parametroOrigen !== null &&
+        origen instanceof HTMLSelectElement &&
+        Array.from(origen.options).some(opcion => opcion.value === parametroOrigen);
+    if (origenPrecargado && parametroOrigen) {
+        origen.value = parametroOrigen;
     }
-    // Oculta los resultados hasta realizar una búsqueda.
-    panelPreferencias.hidden = true;
-    panelPropuestas.hidden = true;
-    panelPublicadas.hidden = true;
+    if (parametroDestino && propuestas.some(ruta => ruta.destino === parametroDestino)) {
+        destino.value = parametroDestino;
+        mensaje.textContent = origen.value
+            ? "Ruta sugerida seleccionada. Completa la fecha para revisar propuestas."
+            : "Destino seleccionado desde Turismo. Completa origen y fecha para buscar rutas.";
+    }
+    const fechaPrecargada = parametros.get("fecha-viaje");
+    if (fechaPrecargada
+        && /^\d{4}-\d{2}-\d{2}$/.test(fechaPrecargada)
+        && !Number.isNaN(Date.parse(`${fechaPrecargada}T00:00:00`))) {
+        fecha.value = fechaPrecargada;
+    }
+    const modalidadPrecargada = parametros.get("modalidad");
+    if (modalidadPrecargada && ["guiada", "autoguiada"].includes(modalidadPrecargada)) {
+        modalidad.value = modalidadPrecargada;
+    }
+    const transportePrecargado = parametros.get("transporte");
+    if (transportePrecargado && ["vehicular", "pie"].includes(transportePrecargado)) {
+        transporte.value = transportePrecargado;
+    }
+    const personasPrecargadas = Number.parseInt(parametros.get("personas") ?? "", 10);
+    if (Number.isInteger(personasPrecargadas)) {
+        actualizarPersonas(personasPrecargadas);
+    }
+    // Conserva disponibles las rutas mientras el usuario decide sus filtros.
+    renderizar(propuestas);
+    panelPreferencias.hidden = false;
+    panelPropuestas.hidden = false;
+    panelPublicadas.hidden = false;
     panelMapa.hidden = true;
+    window.addEventListener("favoritos-actualizados", () => {
+        if (soloFavoritos?.checked && !panelPropuestas.hidden) {
+            const resultados = filtrarPropuestas(propuestas, {
+                destino: destino.value,
+                modalidad: modalidad.value,
+                transporte: transporte.value
+            }).filter(ruta => esFavorito("propuesta", ruta.id));
+            renderizar(resultados);
+            mensaje.textContent =
+                `${resultados.length} propuestas favoritas coinciden con los filtros actuales.`;
+        }
+    });
     soloFavoritos?.addEventListener("change", () => {
         if (form.reportValidity()) {
             buscar();
@@ -248,14 +502,27 @@ if (formulario &&
     });
     form.addEventListener("reset", () => {
         queueMicrotask(() => {
-            panelPreferencias.hidden = true;
-            panelPropuestas.hidden = true;
-            panelPublicadas.hidden = true;
+            solicitudRuta?.abort();
+            solicitudRuta = null;
+            limpiarRutaDelMapa();
+            listaPuntos.replaceChildren();
+            panelPreferencias.hidden = false;
+            panelPropuestas.hidden = false;
+            panelPublicadas.hidden = false;
             panelMapa.hidden = true;
-            lista.replaceChildren();
+            renderizar(propuestas);
             filtrarRutasPublicadas("", "");
+            actualizarPersonas(1);
+            if (panelPersonasUI)
+                panelPersonasUI.hidden = true;
+            botonPersonasUI?.setAttribute("aria-expanded", "false");
             mensaje.textContent =
-                "Búsqueda limpiada. Completa los campos para buscar nuevas rutas.";
+                "Filtros limpiados. Las rutas disponibles siguen visibles debajo del formulario.";
         });
     });
+    // Si el navegador llegó aquí tras un envío GET normal, recupera los valores
+    // y muestra resultados en vez de dejar el formulario aparentemente inactivo.
+    if (origen.value && destino.value && fecha.value && form.checkValidity()) {
+        buscar();
+    }
 }
