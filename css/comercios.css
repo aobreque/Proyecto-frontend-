@@ -278,3 +278,19 @@
     flex: 0 0 100%;
     width: 100%;
 }
+
+
+/* Fotografías de los emprendimientos */
+.ec-comercios .comercio-sin-foto {
+    height: 200px;
+    min-height: 200px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.ec-comercios .comercio-fotografia {
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
