@@ -47,6 +47,13 @@ const contenedorMapa = document.querySelector("#mapa-rutas");
 const descripcionMapa = document.querySelector("#descripcion-mapa");
 const tituloMapa = document.querySelector("#titulo-mapa");
 const listaPuntosMapa = document.querySelector("#lista-puntos-mapa");
+const botonPersonas = document.querySelector("#boton-personas");
+const panelPersonas = document.querySelector("#panel-personas");
+const salidaPersonas = document.querySelector("#cantidad-personas");
+const resumenPersonas = document.querySelector("#personas-resumen");
+const campoPersonas = document.querySelector("#personas");
+const restarPersonas = document.querySelector("#restar-personas");
+const sumarPersonas = document.querySelector("#sumar-personas");
 if (formulario &&
     listado &&
     estado &&
@@ -83,6 +90,37 @@ if (formulario &&
     const modalidad = campo("modalidad");
     const transporte = campo("transporte");
     const soloFavoritos = form.querySelector("#solo-favoritos");
+    const resumenPersonasUI = resumenPersonas;
+    const salidaPersonasUI = salidaPersonas;
+    const campoPersonasUI = campoPersonas;
+    const panelPersonasUI = panelPersonas;
+    const botonPersonasUI = botonPersonas;
+    let numeroPersonas = Number(campoPersonasUI?.value) || 1;
+    function actualizarPersonas(cantidad) {
+        numeroPersonas = Math.max(1, Math.min(20, cantidad));
+        const etiqueta = numeroPersonas === 1
+            ? "1 persona"
+            : `${numeroPersonas} personas`;
+        if (resumenPersonasUI)
+            resumenPersonasUI.textContent = etiqueta;
+        if (salidaPersonasUI)
+            salidaPersonasUI.textContent = etiqueta;
+        if (campoPersonasUI)
+            campoPersonasUI.value = String(numeroPersonas);
+        if (restarPersonas)
+            restarPersonas.disabled = numeroPersonas <= 1;
+        if (sumarPersonas)
+            sumarPersonas.disabled = numeroPersonas >= 20;
+    }
+    botonPersonasUI?.addEventListener("click", () => {
+        if (!panelPersonasUI)
+            return;
+        panelPersonasUI.hidden = !panelPersonasUI.hidden;
+        botonPersonasUI.setAttribute("aria-expanded", String(!panelPersonasUI.hidden));
+    });
+    restarPersonas?.addEventListener("click", () => actualizarPersonas(numeroPersonas - 1));
+    sumarPersonas?.addEventListener("click", () => actualizarPersonas(numeroPersonas + 1));
+    actualizarPersonas(numeroPersonas);
     if (!(origen instanceof HTMLSelectElement)) {
         throw new Error("El campo origen debe ser una lista desplegable.");
     }
@@ -364,7 +402,7 @@ if (formulario &&
         panelPropuestas.hidden = false;
         panelPublicadas.hidden = false;
         mensaje.textContent =
-            `${resultados.length} propuestas. Origen: ${origen.value}. Fecha: ${fecha.value}. La fecha no confirma cupos ni servicios.`;
+            `${resultados.length} propuestas para ${numeroPersonas === 1 ? "1 persona" : `${numeroPersonas} personas`}. Origen: ${origen.value}. Fecha: ${fecha.value}. No confirma cupos ni servicios.`;
         mensaje.focus();
     }
     // Precarga el origen y el destino elegidos en una recomendación de búsqueda.
@@ -411,6 +449,10 @@ if (formulario &&
             panelMapa.hidden = true;
             renderizar(propuestas);
             filtrarRutasPublicadas("", "");
+            actualizarPersonas(1);
+            if (panelPersonasUI)
+                panelPersonasUI.hidden = true;
+            botonPersonasUI?.setAttribute("aria-expanded", "false");
             mensaje.textContent =
                 "Filtros limpiados. Las rutas disponibles siguen visibles debajo del formulario.";
         });

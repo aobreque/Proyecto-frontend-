@@ -159,8 +159,85 @@
     text-underline-offset: 3px;
 }
 
+.personas-selector {
+    position: relative;
+}
+
+.personas-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 46px;
+    padding: 0.6rem 0.8rem;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.personas-trigger img {
+    flex: 0 0 auto;
+    object-fit: contain;
+}
+
+.personas-chevron {
+    margin-left: auto;
+    color: var(--color-text-light);
+    font-size: 1.2rem;
+}
+
+.personas-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+    min-width: 220px;
+    padding: 0.75rem;
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 16%);
+}
+
+.personas-panel button {
+    width: 40px;
+    height: 40px;
+    color: var(--color-primary-text);
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.personas-panel button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.personas-panel output {
+    min-width: 76px;
+    font-weight: 700;
+    text-align: center;
+}
+
 @media (max-width: 600px) {
     #mapa-rutas {
         height: 280px;
+    }
+
+    .personas-panel {
+        right: auto;
+        left: 0;
     }
 }

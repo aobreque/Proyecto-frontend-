@@ -109,6 +109,30 @@
                         <input type="date" id="fecha-viaje" name="fecha-viaje" required class="form-control">
                     </div>
 
+                    <div class="campo-ruta col-12 col-md-6 personas-campo">
+                        <label id="personas-label" for="boton-personas">Personas</label>
+                        <div class="personas-selector">
+                            <button
+                                id="boton-personas"
+                                class="personas-trigger"
+                                type="button"
+                                aria-labelledby="personas-label personas-resumen"
+                                aria-expanded="false"
+                                aria-controls="panel-personas"
+                            >
+                                <img src="../assets/iconos/persona-caminando.svg" alt="" width="26" height="26">
+                                <span id="personas-resumen">1 persona</span>
+                                <span class="personas-chevron" aria-hidden="true">⌄</span>
+                            </button>
+                            <div id="panel-personas" class="personas-panel" role="group" aria-label="Cantidad de personas" hidden>
+                                <button id="restar-personas" type="button" aria-label="Restar una persona">−</button>
+                                <output id="cantidad-personas" aria-live="polite">1 persona</output>
+                                <button id="sumar-personas" type="button" aria-label="Sumar una persona">+</button>
+                            </div>
+                            <input id="personas" name="personas" type="hidden" value="1">
+                        </div>
+                    </div>
+
                 </div>
 
 
