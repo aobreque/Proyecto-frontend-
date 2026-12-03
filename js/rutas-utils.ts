@@ -27,3 +27,9 @@ export function filtrarRutas(
         return coincideOrigen && coincideDestino;
     });
 }
+
+// Los valores de los filtros proceden de los registros; no se mezclan propuestas.
+export function filtrarCatalogoRegistrado(rutas: readonly Ruta[], origen: string, destino: string, transporte: string): Ruta[] {
+    return filtrarRutas(rutas, origen, destino).filter(ruta =>
+        transporte === "" || normalizarTexto(ruta.transporte) === normalizarTexto(transporte));
+}
