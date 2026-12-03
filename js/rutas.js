@@ -1,3 +1,4 @@
+import { guardarRegistros } from "./almacenamiento.js";
 import { API_RUTAS_BASE_URL, obtener } from "./api.js";
 import { duracionEnMinutos, formatearDuracion } from "./duracion.js";
 import { filtrarRutas } from "./rutas-utils.js";
@@ -130,24 +131,7 @@ async function cargarRutas() {
         cargandoPublicadas = false;
         mostrarRutas(aplicarFiltrosPublicados());
     }
-    catch (errorApi) {
-        console.warn("No está disponible el servicio de rutas. Intentando recuperar datos locales.", errorApi);
-        try {
-            const rutasLocales = await obtenerRegistros("rutas");
-            if (rutasLocales.length > 0 && rutasLocales.every(esRuta)) {
-                rutasDisponibles = rutasLocales;
-                cargandoPublicadas = false;
-                errorPublicadas = "";
-                mostrarRutas(filtrarRutas(rutasDisponibles, filtrosPublicados.origen, filtrosPublicados.destino));
-                if (anunciosRuta) {
-                    anunciosRuta.textContent = "Estamos mostrando rutas guardadas localmente porque el servicio principal no está disponible.";
-                }
-                return;
-            }
-        }
-        catch (errorLocal) {
-            console.warn("No se pudieron recuperar las rutas locales.", errorLocal);
-        }
+    catch (error) {
         try {
             const respuestaRespaldo = await fetch(new URL("../datos/rutas-respaldo.json", import.meta.url));
             if (!respuestaRespaldo.ok) {
