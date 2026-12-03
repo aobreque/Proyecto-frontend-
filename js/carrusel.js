@@ -1,4 +1,3 @@
-"use strict";
 // Avanza cada tres segundos y conserva flechas, indicadores y teclado.
 const carrusel = document.querySelector("#inicio .carrusel");
 const pista = carrusel?.querySelector(".carrusel__track");
@@ -61,3 +60,4 @@ if (carrusel && pista && contenedorPuntos && botonAnterior && botonSiguiente) {
     mostrarImagen(0);
     iniciarAutomatico();
 }
+export {};

@@ -25,27 +25,63 @@ function mostrarEstado(texto: string, tipo: TipoEstado): void {
     listaComercios.replaceChildren(estado);
 }
 
+
 function esComercio(dato: unknown): dato is Comercio {
     if (typeof dato !== "object" || dato === null) return false;
 
     const comercio = dato as Record<string, unknown>;
-    return ["id", "nombre", "descripcion", "ciudad", "direccion", "contacto"]
-        .every((campo) => typeof comercio[campo] === "string");
+
+    const camposValidos = [
+        "id",
+        "nombre",
+        "descripcion",
+        "ciudad",
+        "direccion",
+        "contacto"
+    ].every((campo) => typeof comercio[campo] === "string");
+
+    const imagenValida =
+        comercio.imagen === undefined ||
+        typeof comercio.imagen === "string";
+
+    return camposValidos && imagenValida;
 }
+
 
 function crearTarjeta(comercio: Comercio): HTMLElement {
     const articulo = document.createElement("article");
     articulo.className = "emprendimiento card h-100";
 
     // El formulario no solicita fotografías: no atribuir imágenes ajenas a un negocio.
+
     const imagen = document.createElement("div");
     imagen.className = "comercio-sin-foto card-img-top";
-    const inicial = document.createElement("span");
-    inicial.textContent = (comercio.nombre?.trim().charAt(0) || "E").toLocaleUpperCase("es");
-    inicial.setAttribute("aria-hidden", "true");
-    const aviso = document.createElement("p");
-    aviso.textContent = "Sin fotografía del emprendimiento";
-    imagen.append(inicial, aviso);
+
+    if (comercio.imagen && comercio.imagen.trim() !== "") {
+        const fotografia = document.createElement("img");
+        fotografia.src = comercio.imagen;
+        fotografia.alt = `Fotografía de ${comercio.nombre}`;
+        fotografia.className = "comercio-fotografia";
+
+        fotografia.addEventListener("error", () => {
+            imagen.replaceChildren();
+            const aviso = document.createElement("p");
+            aviso.textContent = "No se pudo cargar la fotografía";
+            imagen.append(aviso);
+        });
+
+        imagen.append(fotografia);
+    } else {
+        const inicial = document.createElement("span");
+        inicial.textContent = (comercio.nombre?.trim().charAt(0) || "E").toLocaleUpperCase("es");
+        inicial.setAttribute("aria-hidden", "true");
+
+        const aviso = document.createElement("p");
+        aviso.textContent = "Sin fotografía del emprendimiento";
+
+        imagen.append(inicial, aviso);
+    }
+
 
     const nombre = document.createElement("h2");
     nombre.className = "card-title h5 emprendimiento__nombre";
