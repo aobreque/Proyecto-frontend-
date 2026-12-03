@@ -241,3 +241,11 @@
         left: 0;
     }
 }
+
+/* Filtros del catálogo registrado, sin formulario de agenda. */
+.ec-explorar .ec-filtros-registradas { padding: 24px; margin: 24px 0; }
+.ec-filtros-registradas h2 { font-size: 1.25rem; margin-bottom: 20px; }
+.ec-filtros-registradas .ec-filtro-favoritos { margin: 24px 0 18px; }
+.ec-filtros-registradas .resultado-ruta { margin-bottom: 0; }
+#lista-rutas-publicadas { margin-top: 24px; }
+#titulo-itinerario { scroll-margin-top: 150px; }

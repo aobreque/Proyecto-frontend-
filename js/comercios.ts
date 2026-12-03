@@ -18,8 +18,11 @@ function esComercio(dato: unknown): dato is Comercio {
     if (typeof dato !== "object" || dato === null) return false;
 
     const comercio = dato as Record<string, unknown>;
-    return ["id", "nombre", "descripcion", "ciudad", "direccion", "contacto"]
-        .every((campo) => typeof comercio[campo] === "string");
+    return (
+        ["id", "nombre", "descripcion", "ciudad", "direccion", "contacto"]
+            .every((campo) => typeof comercio[campo] === "string") &&
+        (comercio.imagen === undefined || typeof comercio.imagen === "string")
+    );
 }
 
 function generarClientId(): string {

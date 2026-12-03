@@ -4,13 +4,13 @@ import { crearBotonFavorito, esFavorito } from "./favoritos.js";
 import { calcularGeometriaRuta, EVENTO_MOSTRAR_RUTA_EN_MAPA, obtenerDatosRutaMapa } from "./rutas-mapa.js";
 // Imágenes de los destinos existentes.
 const imagenesDestinos = {
-    "lican-ray": "../assets/imagenes/lagoLicanray_frontend.jpg",
     villarrica: "../assets/imagenes/fondo villarrica.jpg",
     pucon: "../assets/imagenes/fondo pucon.jpg",
     conguillio: "../assets/imagenes/fondo conguillio.jpg",
     malalcahuello: "../assets/imagenes/fondo malalcahuello.jpg",
     nahuelbuta: "../assets/imagenes/fondo nahuelbuta.jpg",
-    budi: "../assets/imagenes/fondo lago budi.jpg"
+    budi: "../assets/imagenes/fondo lago budi.jpg",
+    "lican-ray": "../assets/imagenes/turismo/lican-ray.jpg"
 };
 const nombresDestinoMapa = {
     villarrica: "Villarrica",
@@ -36,7 +36,8 @@ const enlacesDestinos = {
     conguillio: "turismo.html#titulo-conguillio",
     malalcahuello: "turismo.html#titulo-malalcahuello",
     nahuelbuta: "turismo.html#titulo-nahuelbuta",
-    budi: "turismo.html#titulo-budi"
+    budi: "turismo.html#titulo-budi",
+    "lican-ray": "turismo.html#titulo-lican-ray"
 };
 export function filtrarPropuestas(rutas, filtros) {
     return rutas.filter(ruta => (!filtros.destino || ruta.destino === filtros.destino)
@@ -97,7 +98,7 @@ if (formulario &&
     const fecha = campo("fecha-viaje");
     const modalidad = campo("modalidad");
     const transporte = campo("transporte");
-    const soloFavoritos = form.querySelector("#solo-favoritos");
+    const soloFavoritos = form.querySelector("#solo-favoritos-propuestas");
     const resumenPersonasUI = resumenPersonas;
     const salidaPersonasUI = salidaPersonas;
     const campoPersonasUI = campoPersonas;
@@ -314,7 +315,9 @@ if (formulario &&
     function renderizar(rutas) {
         lista.replaceChildren();
         if (!rutas.length) {
-            lista.append(parrafo("No hay propuestas para esa combinación. Prueba otro destino, modalidad o medio de desplazamiento. No se ha realizado ninguna reserva."));
+            lista.append(parrafo(soloFavoritos?.checked
+                ? "No tienes propuestas favoritas que coincidan con los filtros."
+                : "No hay propuestas para esa combinación. Prueba otro destino, modalidad o medio de desplazamiento. No se ha realizado ninguna reserva."));
             return;
         }
         rutas.forEach(ruta => {
@@ -418,7 +421,7 @@ if (formulario &&
         const localidad = destinosPublicados[destino.value]
             ?? propuestas.find(ruta => ruta.destino === destino.value)?.localidad
             ?? "";
-        filtrarRutasPublicadas(origen.value, localidad);
+        filtrarRutasPublicadas(origen.value, localidad, soloFavoritos?.checked ?? false);
         panelPreferencias.hidden = false;
         panelPropuestas.hidden = false;
         panelPublicadas.hidden = false;
@@ -439,6 +442,7 @@ if (formulario &&
     const parametroOrigen = parametros.get("origen");
     const parametroDestino = parametros.get("destino");
     const origenPrecargado = parametroOrigen !== null &&
+        origen instanceof HTMLSelectElement &&
         Array.from(origen.options).some(opcion => opcion.value === parametroOrigen);
     if (origenPrecargado && parametroOrigen) {
         origen.value = parametroOrigen;
@@ -473,6 +477,18 @@ if (formulario &&
     panelPropuestas.hidden = false;
     panelPublicadas.hidden = false;
     panelMapa.hidden = true;
+    window.addEventListener("favoritos-actualizados", () => {
+        if (soloFavoritos?.checked && !panelPropuestas.hidden) {
+            const resultados = filtrarPropuestas(propuestas, {
+                destino: destino.value,
+                modalidad: modalidad.value,
+                transporte: transporte.value
+            }).filter(ruta => esFavorito("propuesta", ruta.id));
+            renderizar(resultados);
+            mensaje.textContent =
+                `${resultados.length} propuestas favoritas coinciden con los filtros actuales.`;
+        }
+    });
     soloFavoritos?.addEventListener("change", () => {
         if (form.reportValidity()) {
             buscar();

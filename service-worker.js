@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = "ecoruta-v13";
+const CACHE_VERSION = "ecoruta-v14-rutas-mapa";
 const ARCHIVOS_BASE = [
     "./",
     "./index.html",
@@ -63,10 +63,11 @@ const ARCHIVOS_BASE = [
     "./assets/imagenes/fondo villarrica.jpg",
 
     // Imágenes del carrusel
-    "./assets/imagenes/carrusel/img1.webp",
-    "./assets/imagenes/carrusel/img2.webp",
-    "./assets/imagenes/carrusel/img3.webp",
-    "./assets/imagenes/carrusel/img4.webp"
+    "./assets/imagenes/carrusel/carrusel-1.webp",
+    "./assets/imagenes/carrusel/carrusel-2.png",
+    "./assets/imagenes/carrusel/carrusel-3.png",
+    "./assets/imagenes/carrusel/carrusel-4.png",
+    "./assets/imagenes/carrusel/carrusel-5.png"
 ];
 
 
@@ -116,6 +117,7 @@ self.addEventListener("activate", (evento) => {
     );
 });
 // Responde con recursos almacenados cuando no hay conexión.
+// Para las páginas HTML, consultar primero el servidor.
 self.addEventListener("fetch", (evento) => {
     const solicitud = evento.request;
 
@@ -125,18 +127,36 @@ self.addEventListener("fetch", (evento) => {
 
     const url = new URL(solicitud.url);
 
-    // No almacenar respuestas de las APIs ni de otros servidores.
     if (url.origin !== self.location.origin) {
         return;
     }
 
+    // Las páginas HTML siempre intentan obtener la versión más reciente.
+    if (solicitud.mode === "navigate") {
+        evento.respondWith(
+            fetch(solicitud)
+                .then(async (respuestaRed) => {
+                    if (respuestaRed.ok) {
+                        const cache = await caches.open(CACHE_VERSION);
+                        await cache.put(solicitud, respuestaRed.clone());
+                    }
+
+                    return respuestaRed;
+                })
+                .catch(async () => {
+                    return (
+                        await caches.match(solicitud, { ignoreSearch: true })
+                        || await caches.match("./index.html")
+                    );
+                })
+        );
+
+        return;
+    }
+
+    // Para los demás recursos, conservar la estrategia de caché.
     evento.respondWith(
-        caches.match(
-    solicitud,
-    solicitud.mode === "navigate"
-        ? { ignoreSearch: true }
-        : {}
-).then(async (respuestaCache) => {
+        caches.match(solicitud).then(async (respuestaCache) => {
             if (respuestaCache) {
                 return respuestaCache;
             }
@@ -151,11 +171,6 @@ self.addEventListener("fetch", (evento) => {
 
                 return respuestaRed;
             } catch {
-                // Si falla una navegación, intentar mostrar la portada.
-                if (solicitud.mode === "navigate") {
-                    return caches.match("./index.html");
-                }
-
                 return Response.error();
             }
         })

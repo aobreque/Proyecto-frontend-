@@ -16,6 +16,7 @@ export interface Comercio {
     ciudad: string;
     direccion: string;
     contacto: string;
+    imagen?: string;
     clientId?: string;
 }
 
