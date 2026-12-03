@@ -1,8 +1,8 @@
 import { API_RUTAS_BASE_URL, obtener } from "./api.js";
 import { duracionEnMinutos, formatearDuracion } from "./duracion.js";
 import { filtrarRutas } from "./rutas-utils.js";
-import { guardarRegistros, obtenerRegistros } from "./almacenamiento.js";
 import { crearBotonFavorito } from "./favoritos.js";
+import { guardarRegistros, obtenerRegistros } from "./almacenamiento.js";
 const listaRutas = document.querySelector("#lista-rutas-publicadas");
 const panelItinerario = document.querySelector("#panel-itinerario");
 const detalleItinerario = document.querySelector("#detalle-itinerario");
@@ -33,6 +33,7 @@ function mostrarEstado(mensaje) {
     const elemento = document.createElement("li");
     elemento.className = "col-12 ecoruta-estado-rutas";
     elemento.textContent = mensaje;
+    elemento.setAttribute("role", mensaje.startsWith("No es posible") ? "alert" : "status");
     listaRutas.replaceChildren(elemento);
 }
 function agregarTexto(contenedor, etiqueta, texto) {
@@ -72,7 +73,7 @@ function mostrarRutas(rutas) {
     if (!listaRutas)
         return;
     if (rutas.length === 0) {
-        mostrarEstado("No encontramos rutas que coincidan con ese origen y destino.");
+        mostrarEstado("No se encontraba tal ruta. Prueba con otro origen o destino.");
         return;
     }
     const tarjetas = rutas.map((ruta) => {
@@ -102,116 +103,65 @@ function mostrarRutas(rutas) {
     });
     listaRutas.replaceChildren(...tarjetas);
 }
-
 async function cargarRutas() {
     if (!listaRutas)
         return;
-
-    mostrarEstado("Cargando rutas...");
-
+    mostrarEstado("Cargando información");
     try {
-        // 1. Intentar obtener las rutas desde MockAPI.
         const datos = await obtener(`${API_RUTAS_BASE_URL}/rutas`);
-
         if (!Array.isArray(datos) || !datos.every(esRuta)) {
             throw new Error("La respuesta no contiene una lista válida de rutas.");
         }
-        // Guardar una copia local de las rutas recibidas.
         try {
             await guardarRegistros("rutas", datos);
-        } catch (errorAlmacenamiento) {
+        }
+        catch (errorAlmacenamiento) {
             console.warn("No se pudieron guardar las rutas localmente.", errorAlmacenamiento);
         }
-        // 2. Si MockAPI funciona, utilizar sus datos.
         rutasDisponibles = datos;
         cargandoPublicadas = false;
         errorPublicadas = "";
-
-        mostrarRutas(
-            filtrarRutas(
-                rutasDisponibles,
-                filtrosPublicados.origen,
-                filtrosPublicados.destino
-            )
-        );
-
-    } catch (errorApi) {
-
-        // 3. Si MockAPI falla, intentar cargar el respaldo local.
-        console.warn("MockAPI no está disponible. Utilizando respaldo local.", errorApi);
-        // 3. Intentar recuperar las rutas almacenadas en IndexedDB.
+        mostrarRutas(filtrarRutas(rutasDisponibles, filtrosPublicados.origen, filtrosPublicados.destino));
+    }
+    catch (errorApi) {
+        console.warn("No está disponible el servicio de rutas. Intentando recuperar datos locales.", errorApi);
         try {
             const rutasLocales = await obtenerRegistros("rutas");
-
-            if (Array.isArray(rutasLocales) && rutasLocales.length > 0 &&
-                rutasLocales.every(esRuta)) {
-
+            if (rutasLocales.length > 0 && rutasLocales.every(esRuta)) {
                 rutasDisponibles = rutasLocales;
                 cargandoPublicadas = false;
                 errorPublicadas = "";
-
-                mostrarRutas(
-                    filtrarRutas(
-                        rutasDisponibles,
-                        filtrosPublicados.origen,
-                        filtrosPublicados.destino
-                    )
-                );
-
+                mostrarRutas(filtrarRutas(rutasDisponibles, filtrosPublicados.origen, filtrosPublicados.destino));
                 if (anunciosRuta) {
-                    anunciosRuta.textContent =
-                        "Estamos mostrando rutas guardadas localmente porque el servicio principal no está disponible.";
+                    anunciosRuta.textContent = "Estamos mostrando rutas guardadas localmente porque el servicio principal no está disponible.";
                 }
-
                 return;
             }
-        } catch (errorLocal) {
+        }
+        catch (errorLocal) {
             console.warn("No se pudieron recuperar las rutas locales.", errorLocal);
         }
         try {
-            const respuestaRespaldo = await fetch(
-                new URL("../datos/rutas-respaldo.json", import.meta.url)
-            );
-
+            const respuestaRespaldo = await fetch(new URL("../datos/rutas-respaldo.json", import.meta.url));
             if (!respuestaRespaldo.ok) {
                 throw new Error(`Error HTTP ${respuestaRespaldo.status} al cargar el respaldo.`);
             }
-
             const datosRespaldo = await respuestaRespaldo.json();
-
             if (!Array.isArray(datosRespaldo) || !datosRespaldo.every(esRuta)) {
                 throw new Error("El respaldo local contiene datos inválidos.");
             }
-
-            // 4. Utilizar las rutas locales.
             rutasDisponibles = datosRespaldo;
             cargandoPublicadas = false;
             errorPublicadas = "";
-
-            mostrarRutas(
-                filtrarRutas(
-                    rutasDisponibles,
-                    filtrosPublicados.origen,
-                    filtrosPublicados.destino
-                )
-            );
-
+            mostrarRutas(filtrarRutas(rutasDisponibles, filtrosPublicados.origen, filtrosPublicados.destino));
             if (anunciosRuta) {
-                anunciosRuta.textContent =
-                    "Estamos mostrando rutas de respaldo porque el servicio principal no está disponible.";
+                anunciosRuta.textContent = "Estamos mostrando rutas de respaldo porque el servicio principal no está disponible.";
             }
-
-        } catch (errorRespaldo) {
-
-            // 5. Si ambas fuentes fallan, mostrar un error.
-            const detalle = errorRespaldo instanceof Error
-                ? errorRespaldo.message
-                : "Error inesperado.";
-
+        }
+        catch (errorRespaldo) {
+            const detalle = errorRespaldo instanceof Error ? errorRespaldo.message : "Error inesperado.";
             cargandoPublicadas = false;
-            errorPublicadas =
-                `No se pudieron cargar las rutas desde MockAPI, IndexedDB ni desde el respaldo local. ${detalle}`;
-
+            errorPublicadas = `No es posible conseguir esos datos. No se pudieron cargar las rutas desde el servidor, el almacenamiento local ni el respaldo. ${detalle}`;
             mostrarEstado(errorPublicadas);
         }
     }
@@ -222,7 +172,7 @@ export function filtrarRutasPublicadas(origen, destino) {
     if (panelItinerario)
         panelItinerario.hidden = true;
     if (cargandoPublicadas)
-        mostrarEstado("Cargando rutas...");
+        mostrarEstado("Cargando información");
     else if (errorPublicadas)
         mostrarEstado(errorPublicadas);
     else

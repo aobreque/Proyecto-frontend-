@@ -17,17 +17,12 @@ function esComercio(dato) {
 function generarClientId() {
     return crypto.randomUUID();
 }
-
 async function guardarComercioOffline(datosComercio, clientId) {
-    const comercioLocal = {
+    await guardarComercioPendiente({
         id: `local-${clientId}`,
         ...datosComercio,
         clientId
-    };
-
-    await guardarComercioPendiente(comercioLocal);
-
-    return comercioLocal;
+    });
 }
 function obtenerMensajeError(campo) {
     const valor = campo.value.trim();
@@ -101,58 +96,38 @@ if (formulario && mensajeFormulario && botonRegistrar) {
             mensajeFormulario.className = "";
             try {
                 const clientId = generarClientId();
-
                 try {
-                    const respuestaJson = await enviar(
-                        API_COMERCIOS_BASE_URL,
-                        {
-                            ...datosComercio,
-                            clientId
-                        }
-                    );
-
+                    const respuestaJson = await enviar(API_COMERCIOS_BASE_URL, {
+                        ...datosComercio,
+                        clientId
+                    });
                     if (!esComercio(respuestaJson)) {
                         throw new Error("La respuesta no contiene un comercio válido.");
                     }
-
-                    mensajeFormulario.textContent =
-                        "¡Comercio registrado correctamente!";
-                    mensajeFormulario.className = "exito";
-
-                } catch (errorApi) {
-                    await guardarComercioOffline(datosComercio, clientId);
-
-                    mensajeFormulario.textContent =
-                        "¡Comercio guardado correctamente! Se sincronizará con el servidor cuando vuelva la conexión.";
-
-                    mensajeFormulario.className = "exito";
+                    mensajeFormulario.textContent = "¡Comercio registrado correctamente!";
                 }
-
+                catch (errorApi) {
+                    await guardarComercioOffline(datosComercio, clientId);
+                    mensajeFormulario.textContent = "¡Comercio guardado correctamente! Se sincronizará con el servidor cuando vuelva la conexión.";
+                }
+                mensajeFormulario.className = "exito";
                 formulario.reset();
-
                 campos.forEach(({ id, campo }) => {
                     campo?.classList.remove("campo-valido", "campo-invalido");
                     campo?.removeAttribute("aria-invalid");
                     campo?.removeAttribute("aria-describedby");
-
                     const error = document.getElementById(`error-${id}`);
-
-                    if (error) {
+                    if (error)
                         error.textContent = "";
-                    }
                 });
-
-            } catch (error) {
-                const detalle = error instanceof Error
-                    ? error.message
-                    : "Inténtalo nuevamente.";
-
+            }
+            catch (error) {
+                const detalle = error instanceof Error ? error.message : "Inténtalo nuevamente.";
                 mensajeFormulario.textContent =
                     `No se pudo registrar el comercio. ${detalle}`;
-
                 mensajeFormulario.className = "error";
-
-            } finally {
+            }
+            finally {
                 botonRegistrar.disabled = false;
                 botonRegistrar.textContent = "Registrar comercio";
             }

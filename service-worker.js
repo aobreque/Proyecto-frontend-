@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = "ecoruta-v3";
+const CACHE_VERSION = "ecoruta-v4";
 const ARCHIVOS_BASE = [
     "./",
     "./index.html",
@@ -45,7 +45,7 @@ const ARCHIVOS_BASE = [
     "./datos/rutas-respaldo.json",
 
     // Imágenes generales
-    "./assets/imagenes/bus.v2.png",
+    "./assets/imagenes/logo_ecoruta.png",
     "./assets/imagenes/emprendimiento1_frontend.png",
     "./assets/imagenes/emprendimiento2_frontend.png",
     "./assets/imagenes/lagoLicanray_frontend.jpg",

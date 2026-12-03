@@ -72,7 +72,7 @@ function crearEnlaceContacto(contacto) {
 async function cargarComercios() {
     if (!listaComercios)
         return;
-    mostrarEstado("Cargando comercios...", "info");
+    mostrarEstado("Cargando información", "info");
     try {
         const datos = await obtener(API_COMERCIOS_BASE_URL);
         if (!Array.isArray(datos) || !datos.every(esComercio)) {
@@ -80,11 +80,9 @@ async function cargarComercios() {
         }
         try {
             await guardarRegistros("comercios", datos);
-        } catch (errorAlmacenamiento) {
-            console.warn(
-                "No se pudieron guardar los comercios localmente.",
-                errorAlmacenamiento
-            );
+        }
+        catch (errorAlmacenamiento) {
+            console.warn("No se pudieron guardar los comercios localmente.", errorAlmacenamiento);
         }
         if (datos.length === 0) {
             mostrarEstado("Todavía no hay comercios registrados.", "secondary");
@@ -93,45 +91,22 @@ async function cargarComercios() {
         listaComercios.replaceChildren(...datos.map(crearTarjeta));
     }
     catch (error) {
-        console.warn("MockAPI no está disponible. Intentando recuperar comercios locales.", error);
-
+        console.warn("No está disponible el servicio de comercios. Intentando recuperar datos locales.", error);
         try {
             const comerciosLocales = await obtenerRegistros("comercios");
-
-            if (
-                Array.isArray(comerciosLocales) &&
-                comerciosLocales.length > 0 &&
-                comerciosLocales.every(esComercio)
-            ) {
-                listaComercios.replaceChildren(
-                    ...comerciosLocales.map(crearTarjeta)
-                );
-
+            if (comerciosLocales.length > 0 && comerciosLocales.every(esComercio)) {
                 const aviso = document.createElement("p");
                 aviso.className = "col-12 alert alert-warning mb-0";
-                aviso.textContent =
-                    "Estamos mostrando comercios guardados localmente porque el servicio principal no está disponible.";
+                aviso.textContent = "Mostrando comercios guardados localmente porque el servicio principal no está disponible.";
                 aviso.setAttribute("role", "status");
-
-                listaComercios.prepend(aviso);
-
+                listaComercios.replaceChildren(aviso, ...comerciosLocales.map(crearTarjeta));
                 return;
             }
-
-            mostrarEstado(
-                "No hay comercios guardados localmente disponibles.",
-                "secondary"
-            );
-
-        } catch (errorLocal) {
-            const detalle = errorLocal instanceof Error
-                ? errorLocal.message
-                : "Error inesperado.";
-
-            mostrarEstado(
-                `No se pudieron recuperar los comercios locales. ${detalle}`,
-                "danger"
-            );
+            mostrarEstado("No es posible conseguir esos datos. No hay comercios disponibles en el servidor ni guardados localmente.", "danger");
+        }
+        catch (errorLocal) {
+            const detalle = errorLocal instanceof Error ? errorLocal.message : "Error inesperado.";
+            mostrarEstado(`No es posible conseguir esos datos. No se pudieron recuperar los comercios locales. ${detalle}`, "danger");
         }
     }
 }
