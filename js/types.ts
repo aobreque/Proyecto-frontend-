@@ -16,4 +16,9 @@ export interface Comercio {
     ciudad: string;
     direccion: string;
     contacto: string;
+    clientId?: string;
+}
+
+export interface ComercioPendiente extends Comercio {
+    clientId: string;
 }

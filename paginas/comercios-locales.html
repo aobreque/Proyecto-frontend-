@@ -4,22 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Comercios Locales-La Araucanía</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="../node_modules/bootstrap/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/comercios.css">
     <link rel="stylesheet" href="../css/explorar.css">
+    <link rel="stylesheet" href="../css/bootstrap-adapt.css">
 </head>
 <body class="ec-explorar ec-comercios">
     <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
     <p id="anuncios" class="sr-only" aria-live="polite"></p>
-    <header>
+    <header class="ecoruta-header">
         <div class="logo">
-            <img src="../assets/imagenes/bus.v2.png" alt="" class="bus">
+            <img src="../assets/imagenes/logo_ecoruta.png" alt="" class="logo-imagen">
             <span>EcoRuta</span>
         </div>
 
         <search>
-            <input id="buscar" type="search" placeholder="Buscar emprendimiento..." aria-label="Buscar emprendimiento">
+            <input id="buscar" type="search" placeholder="Busca rutas, destinos o comercios..." aria-label="Buscar rutas, destinos o comercios">
             <button type="button" class="btn-buscar" aria-label="Buscar"></button>
         </search>
         
@@ -29,17 +30,39 @@
             <button type="button" id="btn-modo-oscuro" aria-label="Alternar modo oscuro" aria-pressed="false" >🌙</button>
         </div>
 
-        <nav aria-label="Navegación principal">
-            <ul class="menu">
-                <li><a href="../index.html#inicio">Inicio</a></li>
-                <li><a href="../index.html#servicios">Servicios</a></li>
-                <li><a href="../index.html#quienes-somos">Quiénes somos</a></li>
-                <li><a href="../index.html#contacto">Contacto</a></li>
+
+        <nav aria-label="Navegación principal" class="ecoruta-nav">
+            <ul class="menu d-flex flex-wrap justify-content-center gap-3">
+                <li>
+                    <a href="../index.html#inicio">Inicio</a>
+                </li>
+                <li>
+                    <a href="../index.html#servicios">Servicios</a>
+                </li>
+                <li>
+                    <a href="turismo.html">Turismo</a>
+                </li>
+                <li>
+                    <a href="rutas.html">Rutas</a>
+                </li>
+                <li>
+                    <a href="comercios-locales.html" aria-current="page">Comercios locales</a>
+                </li>
+                <li>
+                    <a href="emprendedores.html">Ingresa tu emprendimiento</a>
+                </li>
+                <li>
+                    <a href="../index.html#quienes-somos">Quiénes somos</a>
+                </li>
+                <li>
+                    <a href="../index.html#contacto">Contacto</a>
+                </li>
             </ul>
         </nav>
+
     </header>
 
-    <main id="main-content" class="ec-comercios">
+    <main id="main-content" class="ec-comercios ecoruta-main">
         <div class="container py-4 py-lg-5">
             <a href="../index.html" class="volver btn btn-link p-0 mb-3">← Volver a inicio</a>
             <section class="cta-emprendedor card shadow-sm mb-5" aria-labelledby="titulo-cta-emprendedor">
@@ -62,8 +85,8 @@
                     <p class="lead mb-0">Descubre lo que ofrece cada negocio y encuentra sus datos de contacto.</p>
                 </div>
 
-                <div id="lista-comercios" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" aria-live="polite">
-                    <p class="col-12 alert alert-info mb-0" role="status">Cargando comercios...</p>
+                <div id="lista-comercios" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 ecoruta-bootstrap-grid" aria-live="polite">
+                    <p class="col-12 alert alert-info mb-0" role="status">Cargando información</p>
                 </div>
             </section>
         </div>
@@ -78,5 +101,6 @@
     <script type="module" src="../js/listar-comercios.js"></script>
 
     <script type="module" src="../js/busqueda.js"></script>
+    <script src="../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

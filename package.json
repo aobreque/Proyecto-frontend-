@@ -8,6 +8,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.23",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@popperjs/core": "^2.11.8",
+    "bootstrap": "^5.3.9",
+    "leaflet": "^1.9.4"
   }
 }
