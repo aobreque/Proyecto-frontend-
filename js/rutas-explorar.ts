@@ -356,16 +356,22 @@ if (
         mensaje.focus();
     }
 
-    // Recibe un destino seleccionado desde Turismo.
-    const parametro = new URLSearchParams(
-        window.location.search
-    ).get("destino");
+    // Precarga el origen y el destino elegidos en una recomendación de búsqueda.
+    const parametros = new URLSearchParams(window.location.search);
+    const parametroOrigen = parametros.get("origen");
+    const parametroDestino = parametros.get("destino");
+    const origenPrecargado = parametroOrigen !== null &&
+        Array.from(origen.options).some(opcion => opcion.value === parametroOrigen);
 
-    if (parametro && propuestas.some(ruta => ruta.destino === parametro)) {
-        destino.value = parametro;
+    if (origenPrecargado && parametroOrigen) {
+        origen.value = parametroOrigen;
+    }
 
-        mensaje.textContent =
-            "Destino seleccionado desde Turismo. Completa origen y fecha para buscar rutas.";
+    if (parametroDestino && propuestas.some(ruta => ruta.destino === parametroDestino)) {
+        destino.value = parametroDestino;
+        mensaje.textContent = origen.value
+            ? "Ruta sugerida seleccionada. Completa la fecha para revisar propuestas."
+            : "Destino seleccionado desde Turismo. Completa origen y fecha para buscar rutas.";
     }
 
     // Oculta los resultados hasta realizar una búsqueda.

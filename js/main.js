@@ -1,4 +1,5 @@
 // Controles de accesibilidad compartidos por las páginas del sitio.
+import { sincronizarPendientes } from "./sincronizacion.js";
 const botonModoOscuro = document.querySelector("#btn-modo-oscuro");
 const botonLetraMas = document.querySelector("#btn-letra-mas");
 const botonLetraMenos = document.querySelector("#btn-letra-menos");
@@ -63,4 +64,18 @@ botonReducirMovimiento?.addEventListener("click", () => {
     aplicarPreferenciaMovimiento(reducir);
     localStorage.setItem(claveMovimiento, String(reducir));
 });
-export {};
+// Sincroniza los comercios pendientes al iniciar y al recuperar conexión.
+void sincronizarPendientes();
+window.addEventListener("online", () => void sincronizarPendientes());
+// Registra el Service Worker para habilitar recursos y datos offline.
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", async () => {
+        try {
+            const registro = await navigator.serviceWorker.register(new URL("../service-worker.js", import.meta.url));
+            console.info("Service Worker registrado correctamente:", registro.scope);
+        }
+        catch (error) {
+            console.error("No se pudo registrar el Service Worker:", error);
+        }
+    });
+}

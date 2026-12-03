@@ -1,0 +1,33 @@
+
+[
+  {
+    "createdAt": "2026-10-21T03:09:19.432Z",
+    "nombre": "Temuco - Pucón",
+    "origen": "Temuco",
+    "destino": "Pucón",
+    "duracion": "2 h aprox.",
+    "transporte": "Bus",
+    "itinerario": "Salida terminal Temuco; Parada en Villarrica; Llegada a Pucón",
+    "id": "1"
+  },
+  {
+    "createdAt": "2026-10-21T23:58:41.058Z",
+    "nombre": "Temuco - Licán Ray",
+    "origen": "Temuco",
+    "destino": "Licán Ray",
+    "duracion": "2 h aprox.",
+    "transporte": "Bus",
+    "itinerario": "Salida terminal Temuco; Parada en Villarrica; Llegada a Licán Ray",
+    "id": "2"
+  },
+  {
+    "createdAt": "2026-10-21T07:09:34.323Z",
+    "nombre": "Temuco - Conguillío",
+    "origen": "Temuco",
+    "destino": "Conguillío",
+    "duracion": "2 h aprox.",
+    "transporte": "Bus",
+    "itinerario": "Salida terminal Temuco; Parada en Curacautín; Llegada al parque",
+    "id": "3"
+  }
+]

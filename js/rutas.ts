@@ -37,6 +37,7 @@ function mostrarEstado(mensaje: string): void {
     const elemento = document.createElement("li");
     elemento.className = "col-12 ecoruta-estado-rutas";
     elemento.textContent = mensaje;
+    elemento.setAttribute("role", mensaje.startsWith("No es posible") ? "alert" : "status");
     listaRutas.replaceChildren(elemento);
 }
 
@@ -154,11 +155,17 @@ function aplicarFiltrosPublicados(): Ruta[] {
 async function cargarRutas(): Promise<void> {
     if (!listaRutas) return;
 
-    mostrarEstado("Cargando rutas...");
+    mostrarEstado("Cargando información");
     try {
         const datos = await obtener<unknown>(`${API_RUTAS_BASE_URL}/rutas`);
         if (!Array.isArray(datos) || !datos.every(esRuta)) {
             throw new Error("La respuesta no contiene una lista válida de rutas.");
+        }
+
+        try {
+            await guardarRegistros("rutas", datos);
+        } catch (errorAlmacenamiento) {
+            console.warn("No se pudieron guardar las rutas localmente.", errorAlmacenamiento);
         }
 
         rutasDisponibles = datos;
@@ -166,10 +173,29 @@ async function cargarRutas(): Promise<void> {
         mostrarRutas(aplicarFiltrosPublicados());
     } catch (error: unknown) {
 
-        const detalle = error instanceof Error ? error.message : "Error inesperado.";
-        cargandoPublicadas = false;
-        errorPublicadas = `No se pudieron cargar las rutas. ${detalle}`;
-        mostrarEstado(errorPublicadas);
+        try {
+            const respuestaRespaldo = await fetch(new URL("../datos/rutas-respaldo.json", import.meta.url));
+            if (!respuestaRespaldo.ok) {
+                throw new Error(`Error HTTP ${respuestaRespaldo.status} al cargar el respaldo.`);
+            }
+            const datosRespaldo: unknown = await respuestaRespaldo.json();
+            if (!Array.isArray(datosRespaldo) || !datosRespaldo.every(esRuta)) {
+                throw new Error("El respaldo local contiene datos inválidos.");
+            }
+
+            rutasDisponibles = datosRespaldo;
+            cargandoPublicadas = false;
+            errorPublicadas = "";
+            mostrarRutas(filtrarRutas(rutasDisponibles, filtrosPublicados.origen, filtrosPublicados.destino));
+            if (anunciosRuta) {
+                anunciosRuta.textContent = "Estamos mostrando rutas de respaldo porque el servicio principal no está disponible.";
+            }
+        } catch (errorRespaldo: unknown) {
+            const detalle = errorRespaldo instanceof Error ? errorRespaldo.message : "Error inesperado.";
+            cargandoPublicadas = false;
+            errorPublicadas = `No es posible conseguir esos datos. No se pudieron cargar las rutas desde el servidor, el almacenamiento local ni el respaldo. ${detalle}`;
+            mostrarEstado(errorPublicadas);
+        }
     }
 }
 
