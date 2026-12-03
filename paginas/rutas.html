@@ -69,8 +69,11 @@
         <section class="rutas-listado container-xxl">
             <h1>Agenda tu ruta</h1>
             <p class="rutas-intro">Planifica tu próximo viaje por La Araucanía. Elige un destino y las opciones que te interesan para recorrerlo.</p>
+            <p id="aviso-archivo-local" class="alert alert-warning" role="alert" hidden>
+                Esta página se abrió como archivo local. Para usar la búsqueda, el selector de personas y el mapa, ábrela con Live Server o desde un servidor local.
+            </p>
 
-            <form id="form-ruta" class="form-ruta" aria-describedby="ayuda-ruta" novalidate>
+            <form id="form-ruta" class="form-ruta" aria-describedby="ayuda-ruta">
                 <p id="ayuda-ruta" class="ayuda-formulario">Los campos marcados con <span aria-hidden="true">*</span> son obligatorios.</p>
 
                 <div class="campos-ruta row g-3">
@@ -193,6 +196,7 @@
 
         <section class="destinos-listado container-xxl" aria-labelledby="titulo-destinos" id="seccion-propuestas">
             <h2 id="titulo-destinos">Rutas sugeridas para explorar</h2>
+            <p>Después de buscar, elige una ruta y pulsa «Ver recorrido en el mapa». El mapa es un complemento y las rutas disponibles permanecen en esta página.</p>
 
             <div id="lista-destinos" class="ec-resultados row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 ecoruta-rutas-grid"></div>
             <noscript><p>Activa JavaScript para consultar las propuestas filtradas. Puedes seguir explorando los lugares en <a href="turismo.html">Turismo</a>.</p></noscript>
@@ -230,6 +234,14 @@
     <script type="module" src="../js/main.js"></script>
     <script type="module" src="../js/rutas-explorar.js"></script>
     <script type="module" src="../js/busqueda.js"></script>
+    <script>
+        if (window.location.protocol === "file:") {
+            const aviso = document.querySelector("#aviso-archivo-local");
+            const formularioLocal = document.querySelector("#form-ruta");
+            if (aviso) aviso.hidden = false;
+            formularioLocal?.addEventListener("submit", evento => evento.preventDefault());
+        }
+    </script>
     <script src="../node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../node_modules/leaflet/dist/leaflet.js"></script>
 </body>

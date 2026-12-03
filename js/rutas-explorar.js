@@ -21,6 +21,14 @@ const nombresDestinoMapa = {
     nahuelbuta: "Parque Nacional Nahuelbuta",
     budi: "Lago Budi"
 };
+const paradasDesdeTemuco = {
+    pucon: "Villarrica",
+    "lican-ray": "Villarrica",
+    conguillio: "Melipeuco",
+    malalcahuello: "Curacautín",
+    nahuelbuta: "Angol",
+    budi: "Saavedra"
+};
 // Enlaces a las secciones de Turismo.
 const enlacesDestinos = {
     villarrica: "turismo.html#titulo-villarrica",
@@ -347,15 +355,23 @@ if (formulario &&
             botonDestino.href = enlacesDestinos[ruta.destino];
             botonDestino.className = "ec-boton-destino";
             botonDestino.textContent = "Ver destino";
+            const destinoMapa = nombresDestinoMapa[ruta.destino] ?? ruta.localidad;
+            const paradaIntermedia = origen.value === "Temuco"
+                ? paradasDesdeTemuco[ruta.destino]
+                : undefined;
             const rutaMapa = {
                 id: ruta.id,
                 createdAt: "",
                 nombre: ruta.nombre,
                 origen: origen.value,
-                destino: nombresDestinoMapa[ruta.destino] ?? ruta.localidad,
+                destino: destinoMapa,
                 duracion: "",
                 transporte: ruta.transporte === "pie" ? "A pie" : "Transporte vehicular",
-                itinerario: `Salida desde ${origen.value}; Llegada a ${nombresDestinoMapa[ruta.destino] ?? ruta.localidad}`
+                itinerario: [
+                    `Salida desde ${origen.value}`,
+                    ...(paradaIntermedia ? [`Parada referencial en ${paradaIntermedia}`] : []),
+                    `Llegada a ${destinoMapa}`
+                ].join("; ")
             };
             const botonMapa = origen.value && obtenerDatosRutaMapa(rutaMapa)
                 ? document.createElement("button")
@@ -378,6 +394,11 @@ if (formulario &&
     }
     // Ejecuta la búsqueda de rutas.
     function buscar() {
+        solicitudRuta?.abort();
+        solicitudRuta = null;
+        limpiarRutaDelMapa();
+        listaPuntos.replaceChildren();
+        panelMapa.hidden = true;
         let resultados = filtrarPropuestas(propuestas, {
             destino: destino.value,
             modalidad: modalidad.value,
@@ -404,6 +425,14 @@ if (formulario &&
         mensaje.textContent =
             `${resultados.length} propuestas para ${numeroPersonas === 1 ? "1 persona" : `${numeroPersonas} personas`}. Origen: ${origen.value}. Fecha: ${fecha.value}. No confirma cupos ni servicios.`;
         mensaje.focus();
+        const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const resultadosVisibles = resultados.length > 0
+            ? panelPropuestas
+            : panelPublicadas;
+        resultadosVisibles.scrollIntoView({
+            behavior: reducirMovimiento ? "auto" : "smooth",
+            block: "start"
+        });
     }
     // Precarga el origen y el destino elegidos en una recomendación de búsqueda.
     const parametros = new URLSearchParams(window.location.search);
@@ -419,6 +448,24 @@ if (formulario &&
         mensaje.textContent = origen.value
             ? "Ruta sugerida seleccionada. Completa la fecha para revisar propuestas."
             : "Destino seleccionado desde Turismo. Completa origen y fecha para buscar rutas.";
+    }
+    const fechaPrecargada = parametros.get("fecha-viaje");
+    if (fechaPrecargada
+        && /^\d{4}-\d{2}-\d{2}$/.test(fechaPrecargada)
+        && !Number.isNaN(Date.parse(`${fechaPrecargada}T00:00:00`))) {
+        fecha.value = fechaPrecargada;
+    }
+    const modalidadPrecargada = parametros.get("modalidad");
+    if (modalidadPrecargada && ["guiada", "autoguiada"].includes(modalidadPrecargada)) {
+        modalidad.value = modalidadPrecargada;
+    }
+    const transportePrecargado = parametros.get("transporte");
+    if (transportePrecargado && ["vehicular", "pie"].includes(transportePrecargado)) {
+        transporte.value = transportePrecargado;
+    }
+    const personasPrecargadas = Number.parseInt(parametros.get("personas") ?? "", 10);
+    if (Number.isInteger(personasPrecargadas)) {
+        actualizarPersonas(personasPrecargadas);
     }
     // Conserva disponibles las rutas mientras el usuario decide sus filtros.
     renderizar(propuestas);
@@ -457,4 +504,9 @@ if (formulario &&
                 "Filtros limpiados. Las rutas disponibles siguen visibles debajo del formulario.";
         });
     });
+    // Si el navegador llegó aquí tras un envío GET normal, recupera los valores
+    // y muestra resultados en vez de dejar el formulario aparentemente inactivo.
+    if (origen.value && destino.value && fecha.value && form.checkValidity()) {
+        buscar();
+    }
 }
