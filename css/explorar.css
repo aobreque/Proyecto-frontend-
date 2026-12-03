@@ -69,7 +69,7 @@
 
 @media (max-width: 380px) {
  .ec-explorar .logo { gap: 6px; font-size: 1.1rem; white-space: nowrap; }
- .ec-explorar .bus { height: 28px; }
+ .ec-explorar .logo-imagen { height: 28px; width: 28px; object-fit: contain; }
  .ec-explorar .accesibilidad { gap: 4px; }
  .ec-explorar .accesibilidad button { width: 30px; height: 34px; }
 }
