@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = "ecoruta-v14-rutas-mapa";
+const CACHE_VERSION = "ecoruta-v16-fondos-globales";
 const ARCHIVOS_BASE = [
     "./",
     "./index.html",
@@ -48,6 +48,8 @@ const ARCHIVOS_BASE = [
     // Imágenes generales
     "./assets/imagenes/logo_ecoruta.png",
     "./assets/imagenes/logo_darkmode.png",
+    "./assets/imagenes/fondo_pantalla.png",
+    "./assets/imagenes/fondo_darkmode.png",
     "./assets/iconos/persona-caminando.svg",
     "./assets/imagenes/emprendimiento1_frontend.png",
     "./assets/imagenes/emprendimiento2_frontend.png",

@@ -28,6 +28,31 @@ body {
     background: var(--color-bg);
 }
 
+/* Fondos estacionales compartidos por todas las páginas de EcoRuta. */
+body.pagina-inicio,
+body.ec-explorar,
+body.arquitectura-page {
+    background-image: url("../assets/imagenes/fondo_pantalla.png");
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
+}
+
+body.pagina-inicio.modo-oscuro,
+body.ec-explorar.modo-oscuro,
+body.arquitectura-page.modo-oscuro {
+    background-image: url("../assets/imagenes/fondo_darkmode.png");
+}
+
+@media (max-width: 768px) {
+    body.pagina-inicio,
+    body.ec-explorar,
+    body.arquitectura-page {
+        background-attachment: scroll;
+    }
+}
+
 img {
     max-width: 100%;
     display: block;
